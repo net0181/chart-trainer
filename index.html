@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="차트 트레이너">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>차트 트레이너</title>
+<meta name="claude:search" content="차트와 보조지표(RSI, MACD, 스토캐스틱, 볼린저 밴드, 거래량, 펀딩비, 미결제약정 등)를 보고 롱·숏·관망을 맞히는 트레이딩 연습 게임. 맞힐 때마다 코인이 쌓이고, 코인으로 픽셀아트 집의 가구를 사고 더 좋은 집으로 이사한다. 가상 차트로 문제를 만들고 지표별 정답률을 기록하는 퀴즈형 학습 앱.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.2/dist/galmuri.css">
+<style>
+/* VOICE: 밤의 트레이딩 플로어에서 이어지는 아늑한 픽셀 게임, 칭찬은 크게 설명은 또박또박
+   IDEA: 연습장 + 저금통 — 한 문제 한 문제가 내 방의 가구가 된다
+   PICTURE: 창밖 풍경이 바뀌는 픽셀 방, 문제 화면은 진짜 차트 단말기
+   COLOUR and TYPE: 트레이딩 플로어 남색 바탕, 코인 노랑, 롱 초록, 숏 빨강 / Galmuri 픽셀체
+   LAYOUT: 폰 한 손 기준 한 줄 세로 배치, 아래 탭 네 개 */
+:root{color-scheme:dark;--bg:#0e1220;--panel:#161c30;--panel2:#1c2540;--line:#263252;--ink:#e5e7eb;--dim:#94a3b8;--y:#facc15;--g:#22c55e;--r:#ef4444;--b:#7dd3fc;--p:#a78bfa;--px:'Galmuri11','Galmuri9','Malgun Gothic',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--px);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding:0 12px 96px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:2px solid var(--line)}
+.coin{display:flex;align-items:center;gap:6px;font-size:18px;color:var(--y)}
+.ci{width:14px;height:14px;background:var(--y);box-shadow:inset -3px -3px #ca8a04,inset 2px 2px #fde68a;flex:none}
+.coin.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.35)}}
+.lv{flex:1;font-size:13px;color:var(--dim)}
+.lv b{color:var(--ink)}
+.xp{height:6px;background:#0b0f1c;border:1px solid var(--line);margin-top:3px}
+.xp span{display:block;height:100%;background:var(--p);width:0}
+.combo{font-size:13px;color:var(--y);white-space:nowrap}
+.view{display:none;padding-top:12px}.view.on{display:block}
+h2{font-size:20px;margin:16px 0 8px;color:var(--y)}
+h3{font-size:16px;margin:14px 0 6px}
+.dim{color:var(--dim)}.small{font-size:13px}
+.room{border:3px solid var(--line);background:#000;line-height:0}
+.room canvas{width:100%;image-rendering:pixelated;aspect-ratio:240/128}
+.hname{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 2px}
+.hname b{font-size:20px;color:var(--y)}
+.bar{height:10px;background:#0b0f1c;border:1px solid var(--line)}
+.bar span{display:block;height:100%;background:var(--y)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.card{background:var(--panel);border:2px solid var(--line);padding:8px;text-align:center}
+.card b{display:block;font-size:20px}
+.card span{font-size:12px;color:var(--dim)}
+.big{display:block;width:100%;min-height:54px;background:var(--y);color:#0b1020;border:0;font-size:18px;box-shadow:inset -4px -4px #ca8a04;margin:10px 0}
+.ghost{background:transparent;border:2px solid var(--line);min-height:44px;padding:0 14px;color:var(--dim)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stg{background:var(--panel);border:2px solid var(--line);padding:8px 6px;min-height:64px;text-align:center;font-size:13px}
+.stg b{display:block;font-size:15px}
+.stg.on{border-color:var(--y);background:var(--panel2)}
+.stg:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:var(--panel);border:2px solid var(--line);padding:4px 10px;min-height:36px;font-size:13px}
+.chip.on{border-color:var(--b);color:var(--b)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px}
+.qhead b{font-size:17px}
+.chart{background:#0b0f1c;border:2px solid var(--line);line-height:0}
+.chart canvas{width:100%;display:block}
+.vals{display:grid;gap:4px;margin:8px 0}
+.val{background:var(--panel);border-left:4px solid var(--b);padding:5px 9px;font-size:13px}
+.val b{color:var(--b)}
+.deriv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.deriv div{background:var(--panel);border:2px solid var(--line);padding:6px 8px;font-size:13px}
+.deriv b{display:block;font-size:16px}
+.qtext{font-size:16px;margin:12px 0}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans{min-height:58px;border:0;font-size:18px;color:#fff;box-shadow:inset -4px -4px rgba(0,0,0,.35)}
+.ans.L{background:#15803d}.ans.S{background:#b91c1c}.ans.N{background:#475569}
+.ans:disabled{opacity:.35}
+.ans.pick{outline:3px solid #fff;opacity:1}
+.ans.right{opacity:1;outline:3px solid var(--y)}
+.hintrow{display:flex;gap:8px;margin-top:10px}
+.lesson{background:#1a2236;border:2px dashed #3b4a75;padding:10px 12px;margin:10px 0;font-size:14px}
+.res{margin:14px 0;border:3px solid;padding:12px}
+.res.ok{border-color:var(--g);background:#0f2418}.res.no{border-color:var(--r);background:#2a1212}
+.res h3{margin:0 0 4px;font-size:20px}
+.row{border-top:1px solid var(--line);padding:8px 0}
+.row .h{display:flex;justify-content:space-between;gap:8px}
+.tag{font-size:12px;padding:1px 8px;border:2px solid;white-space:nowrap}
+.tag.L{color:var(--g);border-color:var(--g)}.tag.S{color:var(--r);border-color:var(--r)}.tag.N{color:var(--dim);border-color:#475569}
+.why{font-size:13px;color:#cbd5e1}
+.sum{background:#111a2e;padding:8px 10px;margin-top:8px;font-size:14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel);border:2px solid var(--line);padding:8px 10px;margin:6px 0}
+.item small{display:block;color:var(--dim);font-size:12px}
+.buy{min-height:44px;min-width:88px;background:var(--y);color:#0b1020;border:0;box-shadow:inset -3px -3px #ca8a04;padding:0 10px}
+.buy:disabled{background:#334155;color:var(--dim);box-shadow:none;cursor:not-allowed}
+.house{border-color:var(--y)}
+.stat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.stat .bar span{background:var(--g)}
+.stat .n{text-align:right;color:var(--dim);font-size:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0b0f1c;border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;border:0;min-height:58px;color:var(--dim);font-size:15px}
+.tabs button.on{color:var(--y);box-shadow:inset 0 3px var(--y)}
+#result{scroll-margin-top:70px}#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9;background:var(--y);color:#0b1020;padding:8px 14px;font-size:15px;display:none;max-width:90vw;text-align:center}
+#modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:var(--panel);border:3px solid var(--y);padding:18px;max-width:420px;width:100%}
+#modal .box h3{color:var(--y);font-size:20px;margin-top:0}
+#modal .btns{display:flex;gap:8px;margin-top:14px}
+#modal .btns button{flex:1}
+@media (prefers-reduced-motion:reduce){.coin.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="coin" id="coinbox"><i class="ci"></i><b id="coins">0</b></div>
+    <div class="lv">Lv <b id="lv">1</b> <span id="lvname"></span><div class="xp"><span id="xpf"></span></div></div>
+    <div class="combo" id="combo"></div>
+  </header>
+
+  <section class="view on" id="v-home">
+    <div class="room"><canvas id="room" width="240" height="128"></canvas></div>
+    <div class="hname"><b id="hn"></b><span class="dim small" id="hsub"></span></div>
+    <div class="bar"><span id="hbar"></span></div>
+    <p class="small dim" id="hgoal"></p>
+    <div class="cards">
+      <div class="card"><b id="c-today">0/10</b><span>오늘의 미션</span></div>
+      <div class="card"><b id="c-streak">0일</b><span>연속 출석</span></div>
+      <div class="card"><b id="c-acc">-</b><span>정답률</span></div>
+    </div>
+    <button class="big" data-go="play">문제 풀러 가기</button>
+    <p class="small dim">문제를 맞히면 코인이 쌓여요. 코인으로 가구를 사고 더 좋은 집으로 이사하세요. 오늘 10문제를 맞히면 보너스 500코인!</p>
+  </section>
+
+  <section class="view" id="v-play">
+    <div class="stages" id="stages"></div>
+    <div class="chips" id="filter"></div>
+    <div id="qbox"></div>
+  </section>
+
+  <section class="view" id="v-shop">
+    <div class="room"><canvas id="room2" width="240" height="128"></canvas></div>
+    <h2>이사</h2>
+    <div id="houseShop"></div>
+    <h2>가구</h2>
+    <p class="small dim">더 좋은 가구는 더 좋은 집에서만 살 수 있어요.</p>
+    <div id="shop"></div>
+  </section>
+
+  <section class="view" id="v-stats">
+    <h2>내 기록</h2>
+    <div class="cards">
+      <div class="card"><b id="s-total">0</b><span>푼 문제</span></div>
+      <div class="card"><b id="s-acc">-</b><span>정답률</span></div>
+      <div class="card"><b id="s-best">0</b><span>최고 연속</span></div>
+    </div>
+    <h3>단계별 정답률</h3>
+    <div id="s-stage"></div>
+    <h3>지표별 정답률 <span class="small dim">(1단계 문제 기준)</span></h3>
+    <div id="s-ind"></div>
+    <div id="s-tip"></div>
+    <h3>규칙 요약</h3>
+    <div id="s-rules"></div>
+    <p class="small dim">문제의 차트는 연습용으로 만든 가상 차트입니다. 실제 시세가 아니며, 정답은 매뉴얼의 판단 규칙을 그대로 적용해 계산합니다. 투자 권유가 아닙니다.</p>
+    <button class="ghost" id="reset">기록 초기화</button>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button data-go="home" class="on">집</button>
+  <button data-go="play">연습</button>
+  <button data-go="shop">상점</button>
+  <button data-go="stats">기록</button>
+</nav>
+<div id="toast"></div>
+<div id="modal"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const r1=x=>Math.round(x*10)/10, r2=x=>Math.round(x*100)/100;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ───────── 이름·규칙 ───────── */
+const NAME={trend:'추세(EMA)',rsi:'RSI',stoch:'스토캐스틱',macd:'MACD',bb:'볼린저 밴드',vol:'거래량',sr:'20봉 고저',funding:'펀딩비',oi:'미결제약정(OI)',ls:'롱숏 비율',book:'호가 불균형',fng:'공포·탐욕'};
+const LESSON={
+ trend:'가격 > EMA20(노랑) > EMA50(파랑) 순서면 상승 정배열 → 롱 근거. 반대 순서면 하락 역배열 → 숏 근거. 순서가 섞여 있으면 혼조 → 중립.',
+ rsi:'RSI가 30 아래에 있다가 다시 30 위로 올라오거나, 50선을 아래→위로 넘으면 롱 근거. 70 위에 있다가 다시 70 아래로 내려오거나, 50선을 위→아래로 깨면 숏 근거. 70 위(또는 30 아래)에 그냥 머물러 있는 건 아직 신호가 아니에요.',
+ stoch:'%K(노랑)가 %D(분홍)를 20 아래에서 위로 뚫으면(골든크로스) 롱 근거, 80 위에서 아래로 뚫으면(데드크로스) 숏 근거. 중간 높이의 교차나 교차가 없으면 중립.',
+ macd:'막대가 0 위에서 길어지는 중(확대)이면 롱 근거, 0 아래에서 길어지는 중이면 숏 근거. 막대가 짧아지는 중(축소)이면 힘이 빠지는 중이라 중립.',
+ bb:'상단 밴드를 거래량 1.5배 이상과 함께 뚫으면 롱 근거, 하단을 뚫으면 숏 근거. 추세가 혼조(옆으로 기는 장)일 때는 하단에 닿았다가 양봉으로 반등하면 롱, 상단에 닿았다가 음봉으로 밀리면 숏.',
+ vol:'거래량이 최근 20봉 평균의 1.5배 이상인데 마지막 봉이 양봉이면 롱 근거, 음봉이면 숏 근거. 거래량이 평범하면 중립.',
+ sr:'마지막 종가가 직전 20봉의 최고가(위 점선)를 넘으면 롱 근거, 최저가(아래 점선)를 깨면 숏 근거. 박스 안이면 중립.',
+ funding:'펀딩비는 반대로 읽어요. 마이너스(숏이 몰림)면 롱 근거, +0.05% 이상(롱 과열)이면 숏 근거.',
+ oi:'가격⬆ + OI⬆(새 돈 유입) = 롱 근거, 가격⬇ + OI⬆ = 숏 근거. OI가 줄어들며 움직인 건 힘이 약해서 중립. OI 변화가 ±3% 안이면 중립.',
+ ls:'반대로 읽어요. 롱 계정이 65% 이상(개인 롱 쏠림)이면 숏 근거, 45% 이하(숏 쏠림)면 롱 근거.',
+ book:'호가 불균형이 +0.3 이상(사자 주문이 두꺼움)이면 롱 근거, −0.3 이하면 숏 근거.',
+ fng:'반대로 읽어요. 25 이하(극단적 공포)면 롱 근거, 75 이상(극단적 탐욕)이면 숏 근거.'
+};
+const RULE={
+ 2:'추세가 롱 근거(정배열)이고, 나머지 3개 중 2개 이상이 롱 근거이며, 숏 근거가 하나도 없으면 → 롱. 숏도 똑같이 반대로. 그 밖에는 모두 관망.',
+ 3:'추세가 롱 근거이고, 나머지 11개 중 롱 근거가 4개 이상이며, 숏 근거가 1개 이하면 → 롱. 숏도 똑같이 반대로. 그 밖에는 모두 관망.'
+};
+const K1=['trend','rsi','stoch','macd','bb','vol','sr'], K2=['rsi','stoch','macd','bb','vol','sr'];
+const ASSETS=[['BTC',95000],['ETH',3300],['SOL',180],['XRP',2.3],['SK하이닉스',210000],['삼성전자',72000],['테슬라',350],['엔비디아',140]];
+const TFS=['5분봉','15분봉','1시간봉','4시간봉','일봉'];
+const VTXT={L:'롱 근거',S:'숏 근거',N:'중립'};
+
+/* ───────── 가상 차트 만들기 ───────── */
+function genSeries(bias){
+  const n=140, sig=0.004+rnd()*0.008, [name,base]=pick(ASSETS);
+  const segs=[]; let left=n; const k=2+Math.floor(rnd()*3), bd=bias==='L'?0.22:bias==='S'?-0.22:0;
+  for(let i=0;i<k&&left>0;i++){
+    const len=i===k-1?left:Math.max(4,Math.floor(left*(0.25+rnd()*0.5)));
+    left-=len; segs.push({len,d:(rnd()*1.2-0.6+bd)*sig,vs:0.4+rnd()*1,vm:1,mr:rnd()<0.3});
+  }
+  if(left>0)segs[segs.length-1].len+=left;
+  const lastSeg=segs[segs.length-1];
+  if(rnd()<0.45&&lastSeg.len>6){const len=1+Math.floor(rnd()*3),dir=rnd()<0.5+bd?1:-1;lastSeg.len-=len;segs.push({len,d:dir*(0.8+rnd()*1.3)*sig,vs:1,vm:1.8+rnd()*1.8,mr:false})}
+  const o=[],h=[],l=[],c=[],v=[]; let p=base*(0.85+rnd()*0.3); const p0=p;
+  for(const s of segs)for(let j=0;j<s.len;j++){
+    const mr=s.mr?-0.08*Math.log(p/p0)*sig*10:0;
+    const ret=s.d+mr+sig*s.vs*gauss(), op=p, cl=p*(1+ret);
+    o.push(op);c.push(cl);h.push(Math.max(op,cl)*(1+Math.abs(gauss())*sig*0.5*s.vs));l.push(Math.min(op,cl)*(1-Math.abs(gauss())*sig*0.5*s.vs));
+    v.push(1000*(0.6+0.8*rnd())*s.vm*(1+Math.abs(ret)/sig*0.25)); p=cl;
+  }
+  return {name,o,h,l,c,v,tf:pick(TFS)};
+}
+function ema(a,n){const out=Array(a.length).fill(null),k=2/(n+1);const st=a.findIndex(x=>x!=null);if(st<0)return out;let e=null;for(let i=st;i<a.length;i++){if(i-st<n-1)continue;if(e==null){let s=0;for(let j=i-n+1;j<=i;j++)s+=a[j];e=s/n}else e=a[i]*k+e*(1-k);out[i]=e}return out}
+function rsiF(c,n=14){const out=Array(c.length).fill(null);let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}g/=n;l/=n;out[n]=l?100-100/(1+g/l):100;for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out[i]=l?100-100/(1+g/l):100}return out}
+function sm3(a){return a.map((_,i)=>i<2||a[i]==null||a[i-1]==null||a[i-2]==null?null:(a[i]+a[i-1]+a[i-2])/3)}
+function calc(S){
+  const {o,h,l,c,v}=S,n=c.length;
+  const e20=ema(c,20),e50=ema(c,50),m12=ema(c,12),m26=ema(c,26);
+  const macd=c.map((_,i)=>m12[i]!=null&&m26[i]!=null?m12[i]-m26[i]:null), sg=ema(macd,9);
+  const hist=macd.map((x,i)=>x!=null&&sg[i]!=null?x-sg[i]:null);
+  const raw=c.map((x,i)=>{if(i<13)return null;let hh=-Infinity,ll=Infinity;for(let j=i-13;j<=i;j++){if(h[j]>hh)hh=h[j];if(l[j]<ll)ll=l[j]}return hh===ll?50:(x-ll)/(hh-ll)*100});
+  const K=sm3(raw),D=sm3(K);
+  const up=[],lo=[],mid=[],pb=[],vr=[];
+  for(let i=0;i<n;i++){
+    if(i>=19){let s=0;for(let j=i-19;j<=i;j++)s+=c[j];const mu=s/20;let q=0;for(let j=i-19;j<=i;j++)q+=(c[j]-mu)**2;const sd=Math.sqrt(q/20);mid[i]=mu;up[i]=mu+2*sd;lo[i]=mu-2*sd;pb[i]=sd?(c[i]-lo[i])/(up[i]-lo[i]):0.5}else{mid[i]=up[i]=lo[i]=pb[i]=null}
+    if(i>=20){let s=0;for(let j=i-20;j<i;j++)s+=v[j];vr[i]=v[i]/(s/20)}else vr[i]=null;
+  }
+  let hi20=-Infinity,lo20=Infinity;for(let j=n-21;j<n-1;j++){hi20=Math.max(hi20,h[j]);lo20=Math.min(lo20,l[j])}
+  return {...S,n,e20,e50,rsi:rsiF(c),K,D,hist,up,lo,mid,pb,vr,hi20,lo20};
+}
+function genDeriv(bias){
+  const tilt=x=>bias&&rnd()<0.5?x:null;
+  let f=rnd();f=f<0.3?-(0.005+rnd()*0.025):f<0.72?0.005+rnd()*0.025:0.05+rnd()*0.07;
+  const t1=tilt(1);if(t1)f=bias==='L'?-(0.005+rnd()*0.02):0.05+rnd()*0.05;
+  let oi=-10+rnd()*25;if(tilt(1))oi=4+rnd()*10;
+  let ls=35+rnd()*40;if(tilt(1))ls=bias==='L'?36+rnd()*9:66+rnd()*9;
+  let bk=-0.6+rnd()*1.2;if(tilt(1))bk=(bias==='L'?1:-1)*(0.3+rnd()*0.3);
+  let fg=8+rnd()*84;if(tilt(1))fg=bias==='L'?8+rnd()*17:76+rnd()*18;
+  return {funding:Math.round(f*1000)/1000,oi:r1(oi),ls:Math.round(ls),book:r2(bk),fng:Math.round(fg)};
+}
+
+/* ───────── 판정 (매뉴얼 규칙) ───────── */
+const fp=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:v>=1000?0:v>=10?2:4});
+const fh=v=>(v>=0?'+':'')+Number(v.toPrecision(3));
+function sigOf(k,X,Dv){
+  const i=X.n-1,c0=X.c[i],o0=X.o[i];
+  const R=(v,val,why)=>({k,v,val,why});
+  if(k==='trend'){const a=X.e20[i],b=X.e50[i],val=`가격 ${fp(c0)} · EMA20 ${fp(a)} · EMA50 ${fp(b)}`;
+    if(c0>a&&a>b)return R('L',val,'가격 > EMA20 > EMA50 = 상승 정배열');
+    if(c0<a&&a<b)return R('S',val,'가격 < EMA20 < EMA50 = 하락 역배열');
+    return R('N',val,'순서가 섞여 있음 = 혼조(방향 애매)')}
+  if(k==='rsi'){const a=r1(X.rsi[i]),b=r1(X.rsi[i-1]),c=r1(X.rsi[i-2]),val=`${a} (전 봉 ${b}, 전전 봉 ${c})`;
+    if(Math.min(b,c)<30&&a>=30)return R('L',val,'30 아래에 있다가 다시 30 위로 올라옴 → 반등 신호');
+    if(Math.max(b,c)>70&&a<=70)return R('S',val,'70 위에 있다가 다시 70 아래로 내려옴 → 꺾임 신호');
+    if(Math.min(b,c)<50&&a>=50&&a<=70)return R('L',val,'50선을 아래→위로 넘음 → 사는 힘으로 전환');
+    if(Math.max(b,c)>50&&a<50&&a>=30)return R('S',val,'50선을 위→아래로 깸 → 파는 힘으로 전환');
+    if(a>70)return R('N',val,'70 위에 머무는 중 = 과열이지만 아직 안 꺾임 → 쫓아 사지 말라는 뜻일 뿐 숏 근거는 아님');
+    if(a<30)return R('N',val,'30 아래에 머무는 중 = 과매도지만 아직 반등 전');
+    return R('N',val,'30·50·70 선을 넘는 움직임이 없음')}
+  if(k==='stoch'){const k0=r1(X.K[i]),d0=r1(X.D[i]),k1=r1(X.K[i-1]),d1=r1(X.D[i-1]),val=`%K ${k0} / %D ${d0} (전 봉 %K ${k1} / %D ${d1})`;
+    const gc=k1<=d1&&k0>d0,dc=k1>=d1&&k0<d0;
+    if(gc&&Math.min(k0,k1)<20)return R('L',val,'20 아래 바닥권에서 골든크로스(%K가 %D를 위로 뚫음)');
+    if(dc&&Math.max(k0,k1)>80)return R('S',val,'80 위 천장권에서 데드크로스(%K가 %D를 아래로 뚫음)');
+    if(gc)return R('N',val,'골든크로스지만 바닥권(20 아래)이 아님 = 의미 약함');
+    if(dc)return R('N',val,'데드크로스지만 천장권(80 위)이 아님 = 의미 약함');
+    return R('N',val,'방금 일어난 교차가 없음')}
+  if(k==='macd'){const a=Number(X.hist[i].toPrecision(3)),b=Number(X.hist[i-1].toPrecision(3)),val=`히스토그램 ${fh(a)} (전 봉 ${fh(b)})`;
+    if(a>0&&a>b)return R('L',val,'0 위 + 막대가 길어짐(확대) = 상승 가속');
+    if(a<0&&a<b)return R('S',val,'0 아래 + 막대가 길어짐(확대) = 하락 가속');
+    if(a>0)return R('N',val,'0 위지만 막대가 짧아짐(축소) = 상승 힘 빠짐');
+    if(a<0)return R('N',val,'0 아래지만 막대가 짧아짐(축소) = 하락 힘 빠짐');
+    return R('N',val,'0 근처 = 방향 없음')}
+  if(k==='bb'){const a=r2(X.pb[i]),b=r2(X.pb[i-1]),vv=r1(X.vr[i]),val=`%B ${a} (전 봉 ${b}) · 거래량 ${vv}배`;
+    const side=sigOf('trend',X).v==='N',bull=c0>o0,bear=c0<o0;
+    if(a>1&&vv>=1.5)return R('L',val,'상단 밴드 돌파 + 거래량 1.5배 이상 = 진짜 돌파');
+    if(a<0&&vv>=1.5)return R('S',val,'하단 밴드 이탈 + 거래량 1.5배 이상 = 진짜 이탈');
+    if(side&&b<=0.05&&a>b&&a<0.5&&bull)return R('L',val,'혼조(횡보)장에서 하단에 닿았다가 양봉으로 반등');
+    if(side&&b>=0.95&&a<b&&a>0.5&&bear)return R('S',val,'혼조(횡보)장에서 상단에 닿았다가 음봉으로 밀림');
+    if(a>1)return R('N',val,'상단 밖이지만 거래량이 약함 = 믿기 어려움');
+    if(a<0)return R('N',val,'하단 밖이지만 거래량이 약함 = 믿기 어려움');
+    return R('N',val,'밴드 안쪽 = 특별한 신호 없음')}
+  if(k==='vol'){const vv=r1(X.vr[i]),bull=c0>o0,val=`${vv}배 (20봉 평균 대비) · 마지막 봉 ${bull?'양봉':'음봉'}`;
+    if(vv>=1.5&&bull)return R('L',val,'평소의 1.5배 넘는 거래량 + 양봉 = 사는 쪽에 큰돈');
+    if(vv>=1.5&&!bull)return R('S',val,'평소의 1.5배 넘는 거래량 + 음봉 = 파는 쪽에 큰돈');
+    if(vv<0.7)return R('N',val,'거래량이 적음 = 움직임을 믿기 어려움');
+    return R('N',val,'평범한 거래량')}
+  if(k==='sr'){const val=`종가 ${fp(c0)} · 20봉 고점 ${fp(X.hi20)} · 저점 ${fp(X.lo20)}`;
+    if(c0>X.hi20)return R('L',val,'직전 20봉 최고가를 넘음 = 박스 위로 탈출');
+    if(c0<X.lo20)return R('S',val,'직전 20봉 최저가를 깸 = 박스 아래로 탈출');
+    return R('N',val,'박스 안에 있음')}
+  if(k==='funding'){const f=Dv.funding,val=`${f>0?'+':''}${f.toFixed(3)}%`;
+    if(f<0)return R('L',val,'마이너스 = 숏이 몰림 → 숏 청산(급반등) 가능성');
+    if(f>=0.05)return R('S',val,'+0.05% 이상 = 롱 과열 → 롱 청산(급락) 위험');
+    return R('N',val,'정상 범위(0 ~ +0.05% 미만)')}
+  if(k==='oi'){const pc=r1((X.c[i]/X.c[i-24]-1)*100),oi=Dv.oi,val=`가격(24봉) ${pc>0?'+':''}${pc}% · OI ${oi>0?'+':''}${oi}%`;
+    if(pc>0&&oi>=3)return R('L',val,'가격⬆ + OI⬆ = 새 돈이 들어오며 오름 → 건강한 상승');
+    if(pc<0&&oi>=3)return R('S',val,'가격⬇ + OI⬆ = 새 숏 돈이 들어오며 내림 → 힘 있는 하락');
+    if(pc>0&&oi<=-3)return R('N',val,'가격⬆ + OI⬇ = 숏 정리로 오른 힘없는 상승 → 추격 롱 조심');
+    if(pc<0&&oi<=-3)return R('N',val,'가격⬇ + OI⬇ = 롱 청산 하락 → 바닥 근처일 수도');
+    return R('N',val,'OI 변화가 작음(±3% 안)')}
+  if(k==='ls'){const v=Dv.ls,val=`롱 ${v}% · 숏 ${100-v}%`;
+    if(v>=65)return R('S',val,'개인 롱 쏠림 → 반대로 읽어 하락 경계');
+    if(v<=45)return R('L',val,'개인 숏 쏠림 → 반대로 읽어 반등 경계');
+    return R('N',val,'쏠림이 심하지 않음')}
+  if(k==='book'){const v=Dv.book,val=`${v>0?'+':''}${v.toFixed(2)}`;
+    if(v>=0.3)return R('L',val,'사자 주문이 훨씬 두꺼움');
+    if(v<=-0.3)return R('S',val,'팔자 주문이 훨씬 두꺼움');
+    return R('N',val,'양쪽이 비슷함(±0.3 안)')}
+  if(k==='fng'){const v=Dv.fng,val=`${v}`;
+    if(v<=25)return R('L',val,'극단적 공포 → 반대로 읽어 롱 쪽');
+    if(v>=75)return R('S',val,'극단적 탐욕 → 반대로 읽어 숏 쪽');
+    return R('N',val,'극단이 아님')}
+}
+function verdict(rows,stage){
+  const t=rows[0].v,o=rows.slice(1),L=o.filter(r=>r.v==='L').length,S=o.filter(r=>r.v==='S').length;
+  if(stage===2){if(t==='L'&&L>=2&&S===0)return'L';if(t==='S'&&S>=2&&L===0)return'S';return'N'}
+  if(t==='L'&&L>=4&&S<=1)return'L';if(t==='S'&&S>=4&&L<=1)return'S';return'N';
+}
+const shuffle=a=>a.map(x=>[rnd(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function genQ(stage,filter){
+  const key=stage===1?(filter&&filter!=='all'?filter:pick(K1)):null;
+  const target=stage===1?pick(['L','S','N']):(rnd()<0.36?'N':pick(['L','S']));
+  let fallback=null;
+  for(let t=0;t<6000;t++){
+    const bias=target==='N'?null:target;
+    const X=calc(genSeries(stage===1?null:bias));
+    const keys=stage===1?[key]:stage===2?['trend',...shuffle(K2).slice(0,3)]:['trend',...K2,'funding','oi','ls','book','fng'];
+    const Dv=stage===3?genDeriv(bias):null;
+    const rows=keys.map(k=>sigOf(k,X,Dv)), ans=stage===1?rows[0].v:verdict(rows,stage);
+    const q={stage,keys,rows,answer:ans,X,Dv};
+    fallback=q;
+    if(ans!==target)continue;
+    if(stage>1&&ans==='N'&&rows.filter(r=>r.v!=='N').length<2)continue;
+    return q;
+  }
+  return fallback;
+}
+
+/* ───────── 저장 ───────── */
+const KEY='chart-trainer-v1';
+const DEF=()=>({v:1,coins:0,xp:0,house:0,items:{bed:1,desk:1,mon:1,lamp:1},ind:{},st:{1:{n:0,c:0},2:{n:0,c:0},3:{n:0,c:0}},combo:0,best:0,total:0,correct:0,day:'',today:0,todayOk:0,bonus:'',streak:0,stage:1,filter:'all',seen:false,upd:0});
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)return Object.assign(DEF(),j)}catch(e){}return DEF()}
+let S=loadLocal(), cloud=null, cloudTimer=null;
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(cloud){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloud.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},1200)}}
+(async()=>{try{
+  if(!window.claude||!window.claude.use)return;
+  const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('save');
+  const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);
+  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return;
+  const remote=snap.exists?snap.data():null;
+  if(remote&&remote.v===1&&(remote.upd||0)>(S.upd||0)){S=Object.assign(DEF(),JSON.parse(JSON.stringify(remote)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll()}
+  cloud=ref;
+  if(!remote||(S.upd||0)>(remote.upd||0))save();
+}catch(e){}})();
+const dstr=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function rollDay(){const now=new Date(),t=dstr(now),y=dstr(new Date(now.getTime()-864e5));if(S.day!==t){S.streak=S.day===y?S.streak+1:1;S.day=t;S.today=0;S.todayOk=0}}
+
+/* ───────── 레벨·보상 ───────── */
+const lvl=xp=>Math.floor(Math.sqrt(xp/40))+1;
+const LVNAME=['','새내기','견습생','주니어','트레이더','시니어','베테랑','고수','달인','전설'];
+const BASE={1:50,2:120,3:250}, XPG={1:10,2:25,3:50}, UNLOCK={1:1,2:3,3:5};
+const mult=c=>c>=10?2.5:c>=5?2:c>=3?1.5:1;
+
+/* ───────── 집·가구 데이터 ───────── */
+const HOUSES=[
+ {name:'반지하 원룸',price:0,wall:'#5d5869',wall2:'#4f4a5b',floor:'#7a6a55',floor2:'#6b5c49',base:'#3f3a48',win:[92,6,56,16],frame:'#8b8577',view:'street'},
+ {name:'오피스텔',price:3000,wall:'#cfc8b8',wall2:'#c2baa8',floor:'#9b7653',floor2:'#8a6847',base:'#f4f1ea',win:[86,12,68,40],frame:'#f4f1ea',view:'city'},
+ {name:'투룸 아파트',price:10000,wall:'#e9dcc2',wall2:'#d9c8a8',floor:'#b5835a',floor2:'#a3744d',base:'#fff8ea',win:[80,10,80,44],frame:'#fff8ea',view:'park'},
+ {name:'신축 아파트',price:30000,wall:'#efebe3',wall2:'#e2ddd2',floor:'#c99c6c',floor2:'#b98c5e',base:'#ffffff',win:[76,8,88,50],frame:'#ffffff',view:'city2'},
+ {name:'한강뷰 펜트하우스',price:80000,wall:'#2c3142',wall2:'#252a39',floor:'#d8d3ca',floor2:'#c9c3b8',base:'#c9a227',win:[58,6,124,62],frame:'#1f2430',view:'river'},
+ {name:'바닷가 저택',price:200000,wall:'#f5efe4',wall2:'#e8dfcf',floor:'#e8dccb',floor2:'#dccfbb',base:'#c9a227',win:[50,6,138,64],frame:'#f8f5ee',view:'sea'}
+];
+const SLOTS=[
+ {id:'bed',name:'침대',lv:[['매트리스',0,0],['싱글 침대',300,0],['퀸 침대',2500,2],['캐노피 킹 침대',15000,4]]},
+ {id:'desk',name:'책상',lv:[['박스 책상',0,0],['원목 책상',500,0],['트레이딩 데스크',6000,2]]},
+ {id:'mon',name:'모니터',lv:[['낡은 노트북',0,0],['듀얼 모니터',900,1],['6면 트레이딩 월',12000,3]]},
+ {id:'chair',name:'의자',lv:[['플라스틱 의자',150,0],['사무용 의자',800,0],['게이밍 의자',3500,1]]},
+ {id:'lamp',name:'조명',lv:[['백열전구',0,0],['펜던트 조명',600,0],['샹들리에',18000,4]]},
+ {id:'plant',name:'식물',lv:[['선인장',120,0],['몬스테라',1000,1],['야자수',6000,3]]},
+ {id:'rug',name:'러그',lv:[['줄무늬 러그',400,0],['페르시안 러그',4500,2]]},
+ {id:'shelf',name:'책장',lv:[['작은 책장',600,0],['책 가득 책장',2800,1]]},
+ {id:'art',name:'액자',lv:[['영화 포스터',200,0],['차트 액자',1600,1],['명화',12000,3]]},
+ {id:'sofa',name:'소파',lv:[['1인 소파',1500,1],['3인 패브릭 소파',6500,2],['가죽 소파',22000,4]]},
+ {id:'tv',name:'TV',lv:[['32인치 TV',1200,1],['75인치 TV',9000,3]]},
+ {id:'pet',name:'반려동물',lv:[['고양이',3000,1],['고양이 두 마리',9000,2]]},
+ {id:'fish',name:'수족관',lv:[['작은 어항',2500,2],['대형 수족관',20000,4]]},
+ {id:'trophy',name:'트로피',lv:[['황금 트로피',60000,5]]}
+];
+
+/* ───────── 픽셀 방 그리기 ───────── */
+const cv=$('room'),hx=cv.getContext('2d');
+const R=(x,y,w,h,c)=>{hx.fillStyle=c;hx.fillRect(Math.round(x),Math.round(y),w,h)};
+const sd=i=>{const x=Math.sin(i*99.13+7.7)*43758.5453;return x-Math.floor(x)};
+const isNight=()=>{const h=new Date().getHours();return h>=19||h<6};
+function buildings(x,y,w,h,night,hf,seed){let bx=x,i=seed;while(bx<x+w){const bw=7+Math.floor(sd(i)*10),bh=h*(0.25+sd(i+7)*hf);const top=y+h-bh;R(bx,top,bw,bh,night?'#1f2a44':'#8fa1b8');for(let wy=top+2;wy<y+h-1;wy+=4)for(let wx=bx+2;wx<bx+bw-1;wx+=3)if(sd(wx*7+wy*3+i)>0.5)R(wx,wy,1,2,night?'#fde047':'#dbe5ef');bx+=bw+1;i++}}
+function drawWindow(T,night,t){
+  const [x,y,w,h]=T.win;hx.save();hx.beginPath();hx.rect(x,y,w,h);hx.clip();
+  const g=hx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,night?'#0a1330':'#6fbde9');g.addColorStop(1,night?'#22305a':'#d3eefc');hx.fillStyle=g;hx.fillRect(x,y,w,h);
+  if(night){for(let i=0;i<14;i++)R(x+sd(i)*w,y+sd(i+40)*h*0.45,1,1,'#fff');R(x+w*0.78,y+5,5,5,'#fef3c7')}
+  else{R(x+w*0.8,y+4,6,6,'#fde047');const cx=x+((t*0.15)%(w+30))-20;R(cx,y+6,14,3,'#ffffffdd');R(cx+4,y+4,7,2,'#ffffffdd')}
+  const v=T.view;
+  if(v==='street'){R(x,y+h-5,w,5,'#6b7280');R(x,y+h-6,w,1,'#9ca3af');const fx=x+((t*0.5)%(w+24))-12;R(fx,y+h-10,3,4,'#1f2937');R(fx+(Math.floor(t/6)%2?4:6),y+h-10,3,4,'#1f2937')}
+  if(v==='city'||v==='city2')buildings(x,y,w,h,night,v==='city'?0.55:0.75,v==='city'?3:11);
+  if(v==='park'){buildings(x,y,w,h*0.75,night,0.35,21);R(x,y+h*0.72,w,h*0.28,night?'#14532d':'#4ade80');for(let i=0;i<7;i++){const tx=x+6+i*12+sd(i+5)*4;R(tx,y+h*0.62,2,8,'#78350f');R(tx-4,y+h*0.5,10,7,night?'#166534':'#16a34a')}}
+  if(v==='river'){buildings(x,y,w,h*0.6,night,0.8,31);R(x,y+h*0.6,w,h*0.4,night?'#1e3a8a':'#3b82f6');for(let i=0;i<10;i++)R(x+((sd(i)*w+t*0.3)%w),y+h*0.66+sd(i+3)*h*0.3,6,1,night?'#fde04788':'#bfdbfe');R(x,y+h*0.58,w,2,'#9ca3af');for(let i=0;i<5;i++)R(x+10+i*28,y+h*0.58,2,h*0.1,'#9ca3af')}
+  if(v==='sea'){R(x,y+h*0.5,w,h*0.5,night?'#1e3a8a':'#0ea5e9');R(x,y+h*0.5,w,1,'#e0f2fe');for(let i=0;i<12;i++)R(x+((sd(i)*w+t*0.25)%w),y+h*0.56+sd(i+9)*h*0.3,5,1,'#e0f2fe');R(x,y+h-8,w,8,'#fde68a');R(x+12,y+h*0.3,3,h*0.62,'#92400e');R(x+4,y+h*0.28,20,3,'#16a34a');R(x+8,y+h*0.24,12,3,'#16a34a')}
+  hx.restore();
+  const F=T.frame;R(x-2,y-2,w+4,2,F);R(x-2,y+h,w+4,3,F);R(x-2,y,2,h,F);R(x+w,y,2,h,F);
+  if(S.house<4)R(x+w/2-1,y,2,h,F);else{R(x+w/3,y,1,h,F);R(x+w*2/3,y,1,h,F)}
+}
+function miniChart(x,y,w,h,seed,t){let py=y+h/2;for(let i=0;i<w;i++){const d=Math.sin((i+t*0.4+seed*13)/3)*1.2+(sd(i+seed*31+Math.floor(t/20))-0.5)*2;const ny=Math.max(y,Math.min(y+h-1,py+d));R(x+i,ny,1,1,ny<=py?'#22c55e':'#ef4444');py=ny}}
+const ART={
+  art(lv,t){if(lv===1){R(14,16,20,26,'#1f2937');R(15,17,18,24,'#7c3aed');R(17,20,14,6,'#facc15');R(17,30,14,2,'#fde68a');R(17,34,10,2,'#fde68a')}
+    if(lv===2){R(12,16,26,20,'#8b5a2b');R(14,18,22,16,'#0b1020');let py=31;for(let i=0;i<20;i++){const ny=py-(sd(i+2)>0.35?1:-1)*(sd(i)>0.5?1:0);R(15+i,ny,1,1,'#22c55e');py=Math.max(20,Math.min(32,ny))}}
+    if(lv===3){R(10,13,32,26,'#c9a227');R(12,15,28,22,'#1e3a8a');for(let i=0;i<18;i++)R(13+sd(i)*25,16+sd(i+5)*19,3,1,['#fde047','#60a5fa','#93c5fd'][i%3]);R(14,30,24,6,'#14532d');R(32,17,4,4,'#fde047')}},
+  tv(lv,t){const big=lv===2,x=big?190:196,y=big?14:20,w=big?46:28,h=big?26:17;R(x,y,w,h,'#0a0a0a');R(x+1,y+1,w-2,h-2,'#0f172a');miniChart(x+2,y+3,w-4,h-6,4,t);if(big)R(x+w/2-6,y+h,12,2,'#374151')},
+  lamp(lv,t){if(lv===1){R(119,0,1,14,'#222');R(117,14,5,5,isNight()?'#fde68a':'#fef9c3')}
+    if(lv===2){R(119,0,1,10,'#222');R(113,10,14,2,'#d97706');R(110,12,20,5,'#f59e0b');R(117,17,6,2,'#fde68a')}
+    if(lv===3){R(119,0,1,6,'#c9a227');R(104,6,32,2,'#c9a227');for(const ax of[104,112,127,135]){R(ax,8,1,5,'#c9a227');R(ax-1,11,3,2,'#fff');R(ax,9,1,2,'#fbbf24')}R(119,8,1,9,'#c9a227');for(let i=0;i<6;i++)R(106+i*5,10+(i%2)*3,1,3,'#bae6fd')}},
+  shelf(lv,t){const top=lv===1?62:42;R(162,top,20,100-top,'#7a4a24');R(163,top+1,18,99-top,'#5a3a1e');for(let y=top+12;y<100;y+=13)R(163,y,18,2,'#7a4a24');const cols=['#ef4444','#3b82f6','#22c55e','#eab308','#a855f7','#f97316'];for(let y=top+2;y<98;y+=13)for(let x=164;x<180;x+=3)if(lv===2||sd(x+y)>0.55)R(x,y+(sd(x*y)>0.5?1:3),2,(sd(x*y)>0.5?9:7),cols[Math.floor(sd(x+y*5)*6)])},
+  trophy(lv,t){const top=S.items.shelf?(S.items.shelf===1?62:42):100;R(167,top-10,9,5,'#facc15');R(165,top-9,2,3,'#facc15');R(176,top-9,2,3,'#facc15');R(170,top-5,3,3,'#ca8a04');R(168,top-2,7,2,'#ca8a04');if(Math.floor(t/8)%5===0)R(168,top-9,1,1,'#fff')},
+  sofa(lv,t){if(lv===1){R(104,84,24,10,'#6b8e6b');R(102,94,28,7,'#7fa37f');R(99,88,4,13,'#5c7a5c');R(129,88,4,13,'#5c7a5c');R(102,101,2,2,'#3f3a48');R(128,101,2,2,'#3f3a48')}
+    else{const c=lv===2?['#475569','#64748b','#334155']:['#7c2d12','#9a3412','#5a200c'];R(90,80,58,13,c[0]);R(107,81,1,11,c[2]);R(128,81,1,11,c[2]);R(88,93,62,8,c[1]);R(85,86,5,15,c[2]);R(148,86,5,15,c[2]);R(88,101,2,2,lv===3?'#c9a227':'#222');R(147,101,2,2,lv===3?'#c9a227':'#222');if(lv===3){R(92,82,14,1,'#c2410c');R(111,82,14,1,'#c2410c');R(132,82,14,1,'#c2410c')}}},
+  bed(lv,t){if(lv===1){R(4,101,52,7,'#e7e2d6');R(4,108,52,2,'#a59f92');R(6,97,12,4,'#ffffff');R(20,99,34,3,'#9fb7d9');return}
+    const bl=['','','#4f7cc9','#c2416b','#7c3aed'][lv],hb=lv>=3?'#5a3a1e':'#7a4a24';
+    if(lv===4){R(2,56,2,54,'#c9a227');R(56,56,2,54,'#c9a227');R(1,54,59,4,'#ede9fe');R(4,58,5,34,'#ede9fecc');R(51,58,5,34,'#ede9fecc')}
+    R(2,lv>=3?80:88,6,lv>=3?30:22,hb);if(lv>=3)for(let y=84;y<100;y+=5)R(4,y,2,2,'#7a4a24');
+    R(2,100,56,8,'#8b5a2b');R(55,94,3,16,hb);R(7,95,48,6,'#f1efe9');R(9,90,12,5,'#fff');if(lv>=3)R(9,86,12,4,'#f5f5f4');R(24,94,31,8,bl);R(24,94,31,1,'#ffffff55');if(lv===4)R(24,101,31,1,'#c9a227');R(4,108,2,3,hb);R(54,108,2,3,hb)},
+  plant(lv,t){const sw=Math.sin(t/25)>0?1:0;
+    if(lv===1){R(62,102,9,7,'#b45309');R(62,102,9,1,'#d97706');R(65,90,3,12,'#15803d');R(63,94,2,5,'#15803d');R(68,92,2,4,'#15803d');R(66,89,1,1,'#f472b6')}
+    if(lv===2){R(60,100,12,9,'#e5e7eb');R(61,99,10,1,'#9ca3af');const L=[[56,84],[64,78],[70,86],[58,92],[67,92]];L.forEach(([x,y],i)=>{R(x+(i%2?sw:0),y,8,6,i%2?'#16a34a':'#15803d');R(x+3,y+2,1,2,'#052e16')});R(65,90,2,10,'#166534')}
+    if(lv===3){R(58,98,16,11,'#92400e');R(58,97,16,2,'#b45309');R(65,62,3,36,'#a16207');for(let y=66;y<96;y+=5)R(65,y,3,1,'#78350f');const fr=[[52,58,14],[66,56,14],[56,54,10],[60,62,6]];fr.forEach(([x,y,w])=>{R(x+sw,y,w,2,'#16a34a');R(x+sw+1,y+2,w-3,1,'#15803d')})}},
+  desk(lv,t){if(lv===1){R(190,90,44,18,'#c69c6d');R(190,90,44,2,'#d9b38a');R(209,92,6,15,'#a57b4f');R(192,100,10,1,'#a57b4f')}
+    if(lv===2){R(186,86,52,4,'#8b5a2b');R(186,90,52,2,'#6b4220');R(188,92,3,17,'#6b4220');R(233,92,3,17,'#6b4220');R(218,92,15,8,'#7a4a24');R(224,95,3,1,'#c9a227')}
+    if(lv===3){R(184,86,56,4,'#1f2937');R(184,90,56,1,'#38bdf8');R(188,91,3,18,'#6b7280');R(234,91,3,18,'#6b7280');R(220,92,13,10,'#111827');R(222,95,9,1,'#38bdf8')}},
+  mon(lv,t){const top=S.items.desk===1?90:86;
+    if(lv===1){R(204,top-7,16,7,'#334155');R(205,top-6,14,5,'#0f172a');miniChart(205,top-6,14,5,1,t);R(201,top-1,22,1,'#94a3b8')}
+    if(lv===2){for(const [i,x] of[[0,194],[1,216]].values()){R(x,top-17,20,13,'#111827');R(x+1,top-16,18,11,'#0b1020');miniChart(x+1,top-15,18,9,i+2,t);R(x+9,top-4,2,4,'#374151')}}
+    if(lv===3){for(let r=0;r<2;r++)for(let c=0;c<3;c++){const x=188+c*17,y=top-30+r*12;R(x,y,16,11,'#111827');R(x+1,y+1,14,9,'#0b1020');miniChart(x+1,y+1,14,9,r*3+c+5,t)}R(212,top-7,3,7,'#374151')}},
+  rug(lv,t){if(lv===1){R(84,111,72,11,'#2563eb');R(84,114,72,2,'#93c5fd');R(84,118,72,2,'#93c5fd')}
+    if(lv===2){R(82,109,76,15,'#7f1d1d');R(84,111,72,11,'#991b1b');R(84,111,72,1,'#c9a227');R(84,121,72,1,'#c9a227');for(let i=0;i<8;i++){R(90+i*8,115,3,3,'#c9a227');R(91+i*8,114,1,5,'#fde68a')}}},
+  fish(lv,t){if(lv===1){R(160,112,22,12,'#6b4220');R(162,100,18,12,'#7dd3fc99');R(162,100,18,1,'#e0f2fe');const fx=163+Math.abs((Math.floor(t/3)%28)-14);R(fx,105,3,2,'#f97316');R(162,110,18,2,'#a16207')}
+    if(lv===2){R(154,106,32,18,'#1f2937');R(155,84,30,22,'#38bdf899');R(155,84,30,1,'#e0f2fe');R(155,103,30,3,'#a16207');R(158,94,2,9,'#16a34a');R(180,92,2,11,'#16a34a');[['#f97316',0],['#facc15',9],['#ef4444',17]].forEach(([c,o],i)=>{const fx=157+Math.abs(((Math.floor(t/3)+o)%48)-24);R(fx,88+i*5,3,2,c)})}},
+  pet(lv,t){const cat=(cx,col,ph)=>{const step=Math.floor((t+ph)/10)%2;R(cx,114,9,4,col);R(cx+8,110,5,5,col);R(cx+8,109,1,1,col);R(cx+12,109,1,1,col);R(cx+9,112,1,1,'#111');R(cx+11,112,1,1,'#111');R(cx-2,step?111:112,3,1,col);R(cx-2,step?110:111,1,1,col);R(cx+1,118,1,2,col);R(cx+7,118,1,2,col)};
+    cat(96+(Math.sin(t/90)*0.5+0.5)*40,'#f59e0b',0);if(lv===2)cat(140-(Math.sin(t/70)*0.5+0.5)*30,'#9ca3af',5)},
+  chair(lv,t){if(lv===1){R(202,106,13,2,'#e5e7eb');R(203,108,1,9,'#d1d5db');R(213,108,1,9,'#d1d5db')}
+    if(lv===2){R(204,90,11,13,'#374151');R(201,103,17,3,'#4b5563');R(208,106,3,6,'#6b7280');R(203,112,13,1,'#6b7280');R(203,113,2,2,'#111');R(214,113,2,2,'#111')}
+    if(lv===3){R(204,84,11,19,'#111');R(208,84,3,19,'#dc2626');R(205,82,9,3,'#111');R(200,103,19,4,'#111');R(199,99,2,6,'#dc2626');R(218,99,2,6,'#dc2626');R(208,107,3,5,'#6b7280');R(203,112,13,1,'#6b7280');R(203,113,2,2,'#111');R(214,113,2,2,'#111')}}
+};
+const P={x:120,tx:150,face:1,wait:20,jump:0,say:null};
+function person(t){
+  const x=Math.round(P.x),moving=P.wait<=0&&Math.abs(P.tx-P.x)>0.6,jy=P.jump>0?-Math.round(Math.sin(P.jump/12*Math.PI)*6):0,y=118+jy,tier=S.house;
+  const shirt=['#6b7280','#3b82f6','#10b981','#f59e0b','#1f2937','#f8fafc'][tier];
+  R(x-4,y-1,9,2,'#00000033');
+  const st=moving&&Math.floor(t/5)%2;R(x-2,y-5,2,5,'#334155');R(x+1,y-5,2,5,'#334155');if(moving){R(st?x-3:x-2,y-1,3,1,'#111');R(st?x+1:x+2,y-1,3,1,'#111')}else{R(x-2,y-1,2,1,'#111');R(x+1,y-1,2,1,'#111')}
+  R(x-3,y-11,7,6,shirt);R(x-4,y-10,1,5,shirt);R(x+4,y-10,1,5,shirt);R(x-4,y-5,1,1,'#f2c9a0');R(x+4,y-5,1,1,'#f2c9a0');
+  if(tier>=3)R(x,y-11,1,4,'#dc2626');if(tier===4)R(x-3,y-11,1,6,'#111827'),R(x+3,y-11,1,6,'#111827');
+  R(x-3,y-17,7,6,'#f2c9a0');R(x-3,y-18,7,2,'#3b2a20');R(P.face>0?x-3:x+3,y-16,1,2,'#3b2a20');
+  if(tier>=5){R(x-3,y-15,7,1,'#111');R(x-2,y-14,2,1,'#111');R(x+1,y-14,2,1,'#111')}else{R(x-1+(P.face>0?1:0),y-14,1,1,'#111');R(x+1+(P.face>0?1:0),y-14,1,1,'#111')}
+  if(P.say&&P.say.t>0){hx.font='8px Galmuri9, sans-serif';hx.fillStyle='#facc15';hx.textAlign='center';hx.fillText(P.say.text,x,y-24-(40-P.say.t)/4);P.say.t--}
+}
+function stepPerson(){if(P.jump>0)P.jump--;if(P.wait>0){P.wait--;return}const d=P.tx-P.x;if(Math.abs(d)<0.6){P.wait=40+rnd()*90;P.tx=80+rnd()*95;P.face=P.tx>P.x?1:-1}else{P.x+=Math.sign(d)*0.6;P.face=Math.sign(d)}}
+function drawRoom(t){
+  const T=HOUSES[S.house],night=isNight(),it=S.items;
+  R(0,0,240,82,T.wall);R(0,0,240,3,T.wall2);
+  if(S.house===0){R(30,8,9,5,T.wall2);R(190,40,12,7,T.wall2);R(60,60,6,4,T.wall2)}
+  if(S.house===1)for(let x=8;x<240;x+=16)R(x,3,1,77,T.wall2);
+  if(S.house===2||S.house===3){R(0,62,240,18,T.wall2);R(0,61,240,1,'#ffffff88')}
+  if(S.house===4){R(0,6,240,1,'#c9a227');R(0,76,240,1,'#c9a227')}
+  if(S.house===5){for(const cx of[2,46,190,234]){R(cx,3,5,77,'#ffffff');R(cx-1,3,7,3,'#e8dfcf')}}
+  drawWindow(T,night,t);
+  R(0,82,240,46,T.floor);
+  if(S.house>=4){for(let x=0;x<240;x+=20)R(x,82,1,46,T.floor2);for(let y=94;y<128;y+=12)R(0,y,240,1,T.floor2)}
+  else for(let y=86;y<128;y+=6){R(0,y,240,1,T.floor2);for(let x=(y*7)%30;x<240;x+=30)R(x,y-5,1,5,T.floor2)}
+  R(0,79,240,3,T.base);
+  for(const k of['art','tv','lamp','shelf','trophy','sofa','bed','plant','desk','mon','rug','fish','pet'])if(it[k])ART[k](it[k],t);
+  person(t);
+  if(it.chair)ART.chair(it.chair,t);
+  if(night){hx.fillStyle='rgba(8,12,35,0.38)';hx.fillRect(0,0,240,128);const lv=it.lamp||0;if(lv){const rad=[0,55,85,140][lv];const g=hx.createRadialGradient(120,16,2,120,16,rad);g.addColorStop(0,'rgba(253,230,138,.35)');g.addColorStop(1,'rgba(253,230,138,0)');hx.globalCompositeOperation='lighter';hx.fillStyle=g;hx.fillRect(0,0,240,128);hx.globalCompositeOperation='source-over'}}
+}
+let frame=0;const room2=$('room2').getContext('2d');
+setInterval(()=>{const home=$('v-home').classList.contains('on'),shop=$('v-shop').classList.contains('on');if(!home&&!shop)return;stepPerson();drawRoom(frame++);if(shop){room2.clearRect(0,0,240,128);room2.drawImage(cv,0,0)}},60);
+
+/* ───────── 화면 ───────── */
+let Q=null,view='home';
+function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='play'){renderStages();if(!Q)newQ()}if(v==='shop')renderShop();if(v==='stats')renderStats();if(v==='home')renderHome();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
+function modal(title,body,btns){const m=$('modal');m.innerHTML=`<div class="box"><h3>${title}</h3><div>${body}</div><div class="btns">${btns.map((b,i)=>`<button class="${i===btns.length-1?'big':'ghost'}" data-i="${i}" style="margin:0">${b[0]}</button>`).join('')}</div></div>`;m.style.display='flex';m.querySelectorAll('button').forEach(el=>el.onclick=()=>{m.style.display='none';const f=btns[+el.dataset.i][1];if(f)f()})}
+function renderTop(){const L=lvl(S.xp),a=40*(L-1)**2,b=40*L**2;$('coins').textContent=S.coins.toLocaleString('ko-KR');$('lv').textContent=L;$('lvname').textContent=LVNAME[Math.min(L,9)];$('xpf').style.width=Math.min(100,(S.xp-a)/(b-a)*100)+'%';$('combo').textContent=S.combo>=2?`${S.combo}연속${mult(S.combo)>1?' ×'+mult(S.combo):''}`:''}
+function nextGoal(){const nh=HOUSES[S.house+1];return nh?{name:nh.name+'(으)로 이사',price:nh.price}:null}
+function renderHome(){
+  const T=HOUSES[S.house];$('hn').textContent=T.name;$('hsub').textContent=`가구 ${Object.keys(S.items).length}개`;
+  const g=nextGoal();if(g){$('hbar').style.width=Math.min(100,S.coins/g.price*100)+'%';$('hgoal').textContent=S.coins>=g.price?`${g.name} 가능! 상점에서 이사하세요.`:`다음 목표: ${g.name}까지 ${(g.price-S.coins).toLocaleString('ko-KR')}코인`}else{$('hbar').style.width='100%';$('hgoal').textContent='최고의 집에 살고 있어요!'}
+  rollDay();$('c-today').textContent=`${Math.min(S.todayOk,10)}/10`;$('c-streak').textContent=S.streak+'일';$('c-acc').textContent=S.total?Math.round(S.correct/S.total*100)+'%':'-';
+}
+function renderStages(){const L=lvl(S.xp);const D={1:['1단계','지표 하나씩'],2:['2단계','지표 서너 개'],3:['3단계','종합 판정']};
+  $('stages').innerHTML=[1,2,3].map(s=>{const lock=L<UNLOCK[s];return`<button class="stg${S.stage===s?' on':''}" data-stage="${s}" ${lock?'disabled':''}><b>${D[s][0]}</b>${lock?`Lv ${UNLOCK[s]}부터`:D[s][1]}<br><span class="dim small">${BASE[s]}코인</span></button>`}).join('');
+  $('filter').innerHTML=S.stage===1?['all',...K1].map(k=>`<button class="chip${S.filter===k?' on':''}" data-f="${k}">${k==='all'?'전체':NAME[k]}</button>`).join(''):'';
+}
+$('stages').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(!b||b.disabled)return;S.stage=+b.dataset.stage;save();renderStages();newQ()});
+$('filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;save();renderStages();newQ()});
+const subsOf=keys=>['rsi','stoch','macd','vol'].filter(s=>keys.includes(s)||(s==='vol'&&keys.includes('bb')));
+function newQ(){
+  if(lvl(S.xp)<UNLOCK[S.stage])S.stage=1;
+  Q=genQ(S.stage,S.filter);Q.subs=subsOf(Q.keys);Q.ov={ema:Q.keys.includes('trend'),bb:Q.keys.includes('bb'),sr:Q.keys.includes('sr')};Q.hint=false;Q.done=false;
+  const st=Q.stage,names=Q.keys.slice(1).map(k=>NAME[k]).join(', ');
+  const qt=st===1?`<b>${NAME[Q.keys[0]]}</b>만 보고 판단하세요. 마지막 봉(노란 띠) 기준으로 ${NAME[Q.keys[0]]}는 롱 근거일까요, 숏 근거일까요?`:st===2?`추세 + ${names}를 함께 보세요. 지금 진입한다면?`:'모든 지표와 선물 데이터를 종합하면, 지금 진입한다면?';
+  const opts=st===1?[['L','롱 근거'],['S','숏 근거'],['N','신호 없음']]:[['L','롱'],['S','숏'],['N','관망']];
+  $('qbox').innerHTML=`<div class="qhead"><b>${esc(Q.X.name)} · ${Q.X.tf}</b><span class="small dim">연습용 가상 차트</span></div>
+   <div class="chart"><canvas id="chart"></canvas></div>
+   <div class="vals">${Q.rows.filter(r=>!['funding','oi','ls','book','fng'].includes(r.k)).map(r=>`<div class="val"><b>${NAME[r.k]}</b> ${esc(r.val)}</div>`).join('')}</div>
+   ${Q.Dv?`<div class="deriv">${Q.rows.filter(r=>['funding','oi','ls','book','fng'].includes(r.k)).map(r=>`<div><span class="dim small">${NAME[r.k]}</span><b style="font-size:14px">${esc(r.val)}</b></div>`).join('')}</div>`:''}
+   <p class="qtext">${qt}</p>
+   <div class="answers">${opts.map(([v,t])=>`<button class="ans ${v}" data-a="${v}">${t}</button>`).join('')}</div>
+   <div class="hintrow"><button class="ghost" id="hintBtn">힌트 보기 (보상 절반)</button></div>
+   <div id="hintbox"></div><div id="result"></div>`;
+  $('qbox').querySelectorAll('.ans').forEach(b=>b.onclick=()=>answer(b.dataset.a));
+  $('hintBtn').onclick=()=>{if(Q.done)return;Q.hint=true;$('hintBtn').disabled=true;$('hintbox').innerHTML=`<div class="lesson">${Q.stage>1?`<b>판정 규칙</b><br>${RULE[Q.stage]}<br><br>`:''}${Q.keys.map(k=>`<b>${NAME[k]}</b> — ${LESSON[k]}`).join('<br>')}</div>`};
+  lastW=0;drawChart();
+}
+function answer(a){
+  if(Q.done)return;Q.done=true;rollDay();
+  const ok=a===Q.answer,st=Q.stage,s=S.st[st];S.total++;S.today++;s.n++;
+  if(st===1){const k=Q.keys[0];S.ind[k]=S.ind[k]||{n:0,c:0};S.ind[k].n++;if(ok)S.ind[k].c++}
+  const before=lvl(S.xp);let gain=0;
+  if(ok){S.correct++;s.c++;S.combo++;S.best=Math.max(S.best,S.combo);gain=Math.round(BASE[st]*mult(S.combo)*(Q.hint?0.5:1));S.coins+=gain;S.xp+=XPG[st];S.todayOk++;P.jump=12;P.say={text:'+'+gain,t:40};
+    if(S.todayOk===10&&S.bonus!==S.day){S.bonus=S.day;S.coins+=500;setTimeout(()=>toast('오늘의 미션 완료! 보너스 +500코인'),900)}
+    const cb=$('coinbox');cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}
+  else{S.combo=0;S.xp+=2}
+  const after=lvl(S.xp);if(after>before)setTimeout(()=>{const un=[2,3].find(x=>UNLOCK[x]===after);modal(`레벨 업! Lv ${after}`,`${LVNAME[Math.min(after,9)]} 등급이 되었어요.${un?`<br><br><b>${un}단계</b>가 열렸어요!`:''}`,[['확인']]);renderStages()},700);
+  save();renderTop();
+  $('qbox').querySelectorAll('.ans').forEach(b=>{b.disabled=true;if(b.dataset.a===a)b.classList.add('pick');if(b.dataset.a===Q.answer)b.classList.add('right')});
+  $('hintBtn').disabled=true;
+  const AT=st===1?{L:'롱 근거',S:'숏 근거',N:'신호 없음'}:{L:'롱',S:'숏',N:'관망'};
+  const o=Q.rows.slice(1),Lc=Q.rows.filter(r=>r.v==='L').length,Sc=Q.rows.filter(r=>r.v==='S').length;
+  const sum=st===1?'':`<div class="sum">롱 근거 <b class="g">${Lc}개</b> · 숏 근거 <b class="r">${Sc}개</b> · 추세 ${VTXT[Q.rows[0].v]}<br>${RULE[st]}<br>→ 정답: <b>${AT[Q.answer]}</b></div>`;
+  $('result').innerHTML=`<div class="res ${ok?'ok':'no'}"><h3>${ok?'정답!':'아쉬워요'}</h3><div>${ok?`+${gain}코인${mult(S.combo)>1?` (${S.combo}연속 ×${mult(S.combo)})`:''}${Q.hint?' · 힌트 사용으로 절반':''}`:`정답은 <b>${AT[Q.answer]}</b>였어요. 연속 기록이 끊겼어요.`}</div>
+   ${Q.rows.map(r=>`<div class="row"><div class="h"><b>${NAME[r.k]}</b><span class="tag ${r.v}">${VTXT[r.v]}</span></div><div class="why">${esc(r.why)}</div></div>`).join('')}
+   ${sum}${st===1?`<div class="lesson">${LESSON[Q.keys[0]]}</div>`:''}<button class="big" id="nextBtn">다음 문제</button></div>`;
+  $('nextBtn').onclick=()=>{newQ();window.scrollTo(0,0)};
+  $('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+
+/* ───────── 차트 그리기 ───────── */
+let lastW=0;
+function drawChart(){
+  const c=$('chart');if(!c||!Q)return;const W=c.parentElement.clientWidth;if(!W)return;lastW=W;
+  const X=Q.X,n=X.n,s=n-60,subs=Q.subs,PH=Math.round(Math.max(180,Math.min(250,W*0.52))),SH=74,H=PH+subs.length*SH,dpr=window.devicePixelRatio||1;
+  c.style.height=H+'px';c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const RW=W<420?44:56,cw=(W-6-RW)/60,xi=i=>4+(i-s+0.5)*cw,font='11px Galmuri11, sans-serif';
+  let lo=Infinity,hi=-Infinity;for(let i=s;i<n;i++){lo=Math.min(lo,X.l[i]);hi=Math.max(hi,X.h[i]);if(Q.ov.ema)for(const a of[X.e20,X.e50])if(a[i]!=null){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])}if(Q.ov.bb){lo=Math.min(lo,X.lo[i]);hi=Math.max(hi,X.up[i])}}
+  const pd=(hi-lo)*0.07;lo-=pd;hi+=pd;const py=v=>10+(hi-v)/(hi-lo)*(PH-20);
+  g.fillStyle='rgba(250,204,21,.10)';g.fillRect(xi(n-1)-cw/2-1,0,cw+2,H);
+  g.font=font;g.textAlign='left';g.textBaseline='middle';
+  for(let k=0;k<4;k++){const v=lo+(hi-lo)*(k+0.5)/4,y=py(v);g.strokeStyle='#1c2540';g.beginPath();g.moveTo(0,y);g.lineTo(W-RW,y);g.stroke();g.fillStyle='#64748b';g.fillText(fp(v),W-RW+3,y)}
+  const line=(arr,col,w,yf,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();let on=false;for(let i=s;i<n;i++){const v=arr[i];if(v==null)continue;on?g.lineTo(xi(i),yf(v)):(g.moveTo(xi(i),yf(v)),on=true)}g.stroke();g.setLineDash([])};
+  if(Q.ov.bb){g.fillStyle='rgba(167,139,250,.08)';g.beginPath();for(let i=s;i<n;i++)g.lineTo(xi(i),py(X.up[i]));for(let i=n-1;i>=s;i--)g.lineTo(xi(i),py(X.lo[i]));g.fill();line(X.up,'#a78bfa',1.2,py);line(X.lo,'#a78bfa',1.2,py);line(X.mid,'#a78bfa',1,py,[3,3])}
+  for(let i=s;i<n;i++){const up=X.c[i]>=X.o[i],col=up?'#22c55e':'#ef4444',x=xi(i);g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x,py(X.h[i]));g.lineTo(x,py(X.l[i]));g.stroke();g.fillStyle=col;const y1=py(Math.max(X.o[i],X.c[i])),y2=py(Math.min(X.o[i],X.c[i]));g.fillRect(x-cw*0.36,y1,cw*0.72,Math.max(1,y2-y1))}
+  if(Q.ov.ema){line(X.e20,'#facc15',1.6,py);line(X.e50,'#7dd3fc',1.6,py);g.fillStyle='#facc15';g.fillText('EMA20',8,12);g.fillStyle='#7dd3fc';g.fillText('EMA50',56,12)}
+  if(Q.ov.sr){for(const[v,lab,col]of[[X.hi20,'20봉 고점','#f87171'],[X.lo20,'20봉 저점','#4ade80']]){const y=py(v);g.strokeStyle=col;g.setLineDash([5,4]);g.beginPath();g.moveTo(xi(n-21)-cw/2,y);g.lineTo(W-RW,y);g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(lab,xi(n-21),y+(lab.includes('고점')?-8:8))}}
+  if(Q.ov.bb){g.fillStyle='#a78bfa';g.fillText('볼린저 밴드',Q.ov.ema?108:8,12)}
+  const lc=X.c[n-1],ly=py(lc);g.fillStyle='#facc15';g.fillRect(W-RW,ly-8,RW,16);g.fillStyle='#0b1020';g.fillText(fp(lc),W-RW+3,ly);
+  g.fillStyle='#facc15';g.textAlign='center';g.fillText('지금',xi(n-1),PH-6);g.textAlign='left';
+  subs.forEach((k,j)=>{
+    const top=PH+j*SH,yv=v=>top+8+(100-v)/100*(SH-16);
+    g.strokeStyle='#263252';g.lineWidth=1;g.beginPath();g.moveTo(0,top+0.5);g.lineTo(W,top+0.5);g.stroke();
+    const hl=(v,col,lab)=>{const y=yv(v);g.strokeStyle=col;g.setLineDash([4,4]);g.beginPath();g.moveTo(0,y);g.lineTo(W-RW,y);g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(lab,W-RW+3,y)};
+    g.fillStyle='#cbd5e1';
+    if(k==='rsi'){hl(70,'#ef4444','70');hl(50,'#64748b','50');hl(30,'#22c55e','30');line(X.rsi,'#a78bfa',1.8,yv);g.fillStyle='#a78bfa';g.fillText('RSI 14',6,top+10)}
+    if(k==='stoch'){hl(80,'#ef4444','80');hl(20,'#22c55e','20');line(X.K,'#facc15',1.6,yv);line(X.D,'#f472b6',1.6,yv);g.fillStyle='#facc15';g.fillText('%K',6,top+10);g.fillStyle='#f472b6';g.fillText('%D',30,top+10);g.fillStyle='#cbd5e1';g.fillText('스토캐스틱',54,top+10)}
+    if(k==='macd'){let m=0;for(let i=s;i<n;i++)m=Math.max(m,Math.abs(X.hist[i]));const zy=top+SH/2,sc=(SH/2-8)/(m||1);g.strokeStyle='#64748b';g.beginPath();g.moveTo(0,zy);g.lineTo(W-RW,zy);g.stroke();g.fillStyle='#64748b';g.fillText('0',W-RW+3,zy);
+      for(let i=s;i<n;i++){const h=X.hist[i],p=X.hist[i-1],grow=Math.abs(h)>=Math.abs(p);g.fillStyle=h>=0?(grow?'#22c55e':'#86efac88'):(grow?'#ef4444':'#fca5a588');const y=zy-h*sc;g.fillRect(xi(i)-cw*0.36,Math.min(y,zy),cw*0.72,Math.max(1,Math.abs(y-zy)))}
+      g.fillStyle='#cbd5e1';g.fillText('MACD 히스토그램',6,top+10)}
+    if(k==='vol'){let m=0;for(let i=s;i<n;i++)m=Math.max(m,X.v[i]);const by=top+SH-4,sc=(SH-18)/m;for(let i=s;i<n;i++){g.fillStyle=X.c[i]>=X.o[i]?'#22c55eaa':'#ef4444aa';g.fillRect(xi(i)-cw*0.36,by-X.v[i]*sc,cw*0.72,X.v[i]*sc)}
+      const av=[];for(let i=0;i<n;i++)av[i]=i>=20?X.v[i]/X.vr[i]:null;line(av,'#facc15',1.2,v=>by-v*sc,[4,3]);g.fillStyle='#cbd5e1';g.fillText('거래량 (노란 점선 = 20봉 평균)',6,top+10)}
+  });
+}
+const ro=new ResizeObserver(()=>{const c=$('chart');if(c&&c.parentElement.clientWidth!==lastW)drawChart()});ro.observe(document.querySelector('.app'));
+
+/* ───────── 상점·기록 ───────── */
+function renderShop(){
+  const nh=HOUSES[S.house+1];
+  $('houseShop').innerHTML=`<div class="item house"><div><b>지금: ${HOUSES[S.house].name}</b>${nh?`<small>다음: ${nh.name} · ${nh.price.toLocaleString('ko-KR')}코인</small>`:'<small>최고의 집이에요!</small>'}</div>${nh?`<button class="buy" data-house="1" ${S.coins<nh.price?'disabled':''}>이사하기</button>`:''}</div>`;
+  $('shop').innerHTML=SLOTS.map(sl=>{const cur=S.items[sl.id]||0,nx=sl.lv[cur];const name=cur?sl.lv[cur-1][0]:'없음';
+    if(!nx)return`<div class="item"><div><b>${sl.name}</b><small>${name} · 최고 단계</small></div><span class="dim small">완료</span></div>`;
+    const lockH=S.house<nx[2],poor=S.coins<nx[1];
+    return`<div class="item"><div><b>${sl.name}</b> <span class="dim small">지금: ${name}</span><small>${cur?'업그레이드':'새로 사기'}: ${nx[0]} · ${nx[1].toLocaleString('ko-KR')}코인${lockH?` · ${HOUSES[nx[2]].name}부터`:''}</small></div><button class="buy" data-buy="${sl.id}" ${lockH||poor?'disabled':''}>${lockH?'집 필요':'구매'}</button></div>`}).join('');
+}
+$('v-shop').addEventListener('click',e=>{
+  const h=e.target.closest('[data-house]'),b=e.target.closest('[data-buy]');
+  if(h){const nh=HOUSES[S.house+1];if(!nh||S.coins<nh.price)return;S.coins-=nh.price;S.house++;save();renderTop();renderShop();modal('이사 완료!',`<b>${nh.name}</b>(으)로 이사했어요. 창밖 풍경도 바뀌었어요.<br>이제 더 좋은 가구를 살 수 있어요.`,[['집 구경하기',()=>go('home')]])}
+  if(b){const sl=SLOTS.find(x=>x.id===b.dataset.buy),cur=S.items[sl.id]||0,nx=sl.lv[cur];if(!nx||S.coins<nx[1]||S.house<nx[2])return;S.coins-=nx[1];S.items[sl.id]=cur+1;save();renderTop();renderShop();toast(`${nx[0]} 구매! 방에 놓였어요.`)}
+});
+function renderStats(){
+  $('s-total').textContent=S.total;$('s-acc').textContent=S.total?Math.round(S.correct/S.total*100)+'%':'-';$('s-best').textContent=S.best;
+  const bar=(lab,o)=>{const p=o&&o.n?Math.round(o.c/o.n*100):0;return`<div class="stat"><span>${lab}</span><div class="bar"><span style="width:${p}%"></span></div><span class="n">${o&&o.n?p+'% ('+o.n+')':'-'}</span></div>`};
+  $('s-stage').innerHTML=[1,2,3].map(s=>bar(s+'단계',S.st[s])).join('');
+  $('s-ind').innerHTML=K1.map(k=>bar(NAME[k],S.ind[k])).join('');
+  const tried=K1.filter(k=>S.ind[k]&&S.ind[k].n>=3).sort((a,b)=>S.ind[a].c/S.ind[a].n-S.ind[b].c/S.ind[b].n);
+  $('s-tip').innerHTML=tried.length?`<div class="lesson">가장 약한 지표는 <b>${NAME[tried[0]]}</b>예요. ${LESSON[tried[0]]}<br><button class="buy" style="margin-top:8px" id="practice">${NAME[tried[0]]} 집중 연습</button></div>`:'<p class="small dim">1단계 문제를 지표마다 3개 이상 풀면 약한 지표를 알려드려요.</p>';
+  const pb=$('practice');if(pb)pb.onclick=()=>{S.stage=1;S.filter=tried[0];save();Q=null;go('play')};
+  $('s-rules').innerHTML=K1.concat(['funding','oi','ls','book','fng']).map(k=>`<div class="row"><b>${NAME[k]}</b><div class="why">${LESSON[k]}</div></div>`).join('');
+}
+$('reset').onclick=()=>modal('기록을 초기화할까요?','코인, 가구, 집, 정답 기록이 모두 처음으로 돌아가요. 되돌릴 수 없어요.',[['취소'],['초기화',()=>{S=DEF();S.seen=true;save();Q=null;renderAll();go('home')}]]);
+function renderAll(){renderTop();renderHome();if(view==='shop')renderShop();if(view==='stats')renderStats();if(view==='play')renderStages()}
+renderAll();drawRoom(0);
+if(!S.seen){modal('차트 트레이너에 오신 걸 환영해요','차트와 지표를 보고 <b>롱 · 숏 · 관망</b>을 맞히는 연습 게임이에요.<br><br>· 맞히면 코인이 쌓이고, 연속으로 맞히면 보너스가 붙어요.<br>· 코인으로 가구를 사고 더 좋은 집으로 이사해요.<br>· 1단계(지표 하나씩)부터 시작해서 레벨이 오르면 2·3단계가 열려요.<br><br><span class="dim small">문제의 차트는 연습용 가상 차트이고, 정답은 지표 매뉴얼의 규칙으로 계산해요.</span>',[['시작하기',()=>{S.seen=true;save()}]])}
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
