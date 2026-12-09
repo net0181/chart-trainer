@@ -1,5 +1,5 @@
-// 버전: 2bf630109f — index.html 이 바뀌면 이 값이 바뀌어 폰의 앱도 새 버전으로 갱신된다.
-const V = 'chart-trainer-2bf630109f';
+// 버전: 50157c8c87 — index.html 이 바뀌면 이 값이 바뀌어 폰의 앱도 새 버전으로 갱신된다.
+const V = 'chart-trainer-50157c8c87';
 const CORE = ['./', './index.html', './manual.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
