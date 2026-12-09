@@ -188,6 +188,18 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
 .trow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .tv{text-align:right;font-size:14px;white-space:nowrap}
+.trow{cursor:pointer;width:100%;text-align:left;color:inherit;font:inherit}
+#visit{z-index:26}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stamps .chip{min-height:34px}
+.nsend{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.nsend .namein{margin:0;font-size:16px}
+.note{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:start;border-top:1px solid var(--line);padding:8px 0}
+.note canvas{width:32px;height:32px;image-rendering:pixelated}
+.note b{font-size:14px}.note small{color:var(--dim);font-size:11px;margin-left:6px}
+.note p{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.note button{background:none;border:0;color:var(--dim);font-size:12px;min-height:32px;padding:0 4px}
+.tabs button.dot::after{content:'';display:inline-block;width:7px;height:7px;background:var(--r);margin-left:3px;vertical-align:top}
 @media (prefers-reduced-motion:reduce){.coin.pop{animation:none}.crawl div{animation:none;position:static;transform:none}.crawl{overflow:auto;-webkit-mask-image:none;mask-image:none}.start{animation:none}}
 </style>
 </head>
@@ -391,7 +403,8 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
     <ul><li>기록은 이 기기에 자동 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 처음부터 다시 시작해요.</li></ul>
     <h3>10. 우리 동네</h3>
     <ul><li>아래 <b>동네</b> 탭에서 친구들과 똑같은 <b>동네 코드</b>를 넣으면 한 동네에 모여요.</li>
-    <li>건물 맨 아래 반지하부터 꼭대기 저택까지, 친구들이 각자 사는 층에 서 있어요. 친구를 누르면 집과 자산이 보여요.</li>
+    <li>건물 맨 아래 반지하부터 꼭대기 저택까지, 친구들이 각자 사는 층에 서 있어요.</li>
+    <li>친구를 누르면 그 친구 <b>집에 놀러 가요</b>. 친구 방을 구경하고 <b>방명록</b>을 남길 수 있어요(40글자까지). 우리 집에 새 방명록이 오면 동네 탭에 빨간 점이 생겨요.</li>
     <li>순위는 <b>자산</b>(코인 + 집 값 + 가구 값), <b>정답률</b>(20문제 이상), <b>연속 출석</b>으로 볼 수 있어요.</li>
     <li>친구에게는 이름·캐릭터·집·자산·레벨·정답률·연속 출석만 보여요. <b>동네 나가기</b>를 누르면 순위표에서 지워져요.</li></ul>
     <h3>11. 저작권 · 이용 안내</h3>
@@ -403,6 +416,11 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
 <div class="ov" id="settings">
   <div class="ovh"><button class="ghost" data-close>← 닫기</button><b>설정</b><span style="width:56px"></span></div>
   <div class="ovb" id="setBody"></div>
+</div>
+
+<div class="ov" id="visit">
+  <div class="ovh"><button class="ghost" data-close>← 닫기</button><b id="vsTitle"></b><span style="width:56px"></span></div>
+  <div class="ovb" id="vsBody"></div>
 </div>
 
 <script>
@@ -732,7 +750,7 @@ function person(t){
   else if(P.talk&&P.talk.t>0){bubble(x,top,P.talk.text);P.talk.t--}
 }
 function stepPerson(){if(--P.talkIn<=0){P.talkIn=220+rnd()*260;const cry=CRY[S.char];P.talk={text:cry&&rnd()<0.4?cry:pick(LINES),t:70}}if(P.jump>0)P.jump--;if(P.wait>0){P.wait--;return}const d=P.tx-P.x;if(Math.abs(d)<0.6){P.wait=40+rnd()*90;P.tx=80+rnd()*95;P.face=P.tx>P.x?1:-1}else{P.x+=Math.sign(d)*0.6;P.face=Math.sign(d)}}
-function drawRoom(t){
+function drawRoom(t,people=person){
   const T=HOUSES[S.house],night=isNight(),it=S.items;
   R(0,0,240,82,T.wall);R(0,0,240,3,T.wall2);
   if(S.house===0){R(30,8,9,5,T.wall2);R(190,40,12,7,T.wall2);R(60,60,6,4,T.wall2)}
@@ -746,7 +764,7 @@ function drawRoom(t){
   else for(let y=86;y<128;y+=6){R(0,y,240,1,T.floor2);for(let x=(y*7)%30;x<240;x+=30)R(x,y-5,1,5,T.floor2)}
   R(0,79,240,3,T.base);
   for(const k of['art','tv','lamp','shelf','trophy','sofa','bed','plant','desk','mon','rug','fish','pet'])if(it[k])ART[k](it[k],t);
-  person(t);
+  people(t);
   if(it.chair)ART.chair(it.chair,t);
   if(night){hx.fillStyle='rgba(8,12,35,0.38)';hx.fillRect(0,0,240,128);const lv=it.lamp||0;if(lv){const rad=[0,55,85,140][lv];const g=hx.createRadialGradient(120,16,2,120,16,rad);g.addColorStop(0,'rgba(253,230,138,.35)');g.addColorStop(1,'rgba(253,230,138,0)');hx.globalCompositeOperation='lighter';hx.fillStyle=g;hx.fillRect(0,0,240,128);hx.globalCompositeOperation='source-over'}}
 }
@@ -914,7 +932,7 @@ function townMsg(e){
 }
 async function townSync(){
   if(townBusy)return;townBusy=true;townErr='';renderTownList();
-  try{await townPush();await townPull();townLayout();townSaid=70}catch(e){townErr=townMsg(e)}
+  try{await townPush();await townPull();townLayout();townSaid=70;townCheckNotes()}catch(e){townErr=townMsg(e)}
   townBusy=false;if(view==='town')renderTown();
 }
 async function townJoin(){
@@ -949,12 +967,14 @@ function renderTown(){
     b.innerHTML=`<div class="twhead"><h2>${esc(TW.town)} 동네</h2><button class="ghost" id="twRef">새로고침</button></div>
     <div class="room"><canvas id="town" width="${240*RK}" height="${TCH*RK}"></canvas></div>
     <p class="small" id="twNote"></p>
+    <button class="ghost" id="twMine" style="width:100%;margin-bottom:4px">우리 집 방명록</button>
     <div class="chips" id="twSort"></div>
     <div id="twList"></div>
-    <p class="small dim">자산 = 코인 + 지금 사는 집 값 + 가구 값. 정답률은 20문제 이상 푼 친구만 순위에 들어가요. 친구를 누르면 정보가 보여요.</p>
+    <p class="small dim">친구를 누르면 그 친구 집에 놀러 가서 방명록을 남길 수 있어요. 자산 = 코인 + 지금 사는 집 값 + 가구 값. 정답률은 20문제 이상 푼 친구만 순위에 들어가요.</p>
     <button class="ghost" id="twLeave" style="width:100%;margin-top:8px">동네 나가기</button>`;
-    $('twRef').onclick=()=>{sfx('click');townSync()};$('twLeave').onclick=townLeave;$('town').onclick=townTap;
+    $('twRef').onclick=()=>{sfx('click');townSync()};$('twLeave').onclick=townLeave;$('town').onclick=townTap;$('twMine').onclick=()=>openVisit(myId());
   }
+  setTownDot(townNew);
   renderTownList();townDraw();
   if(!townBusy&&!townErr&&Date.now()-townAt>30000)townSync();
 }
@@ -970,8 +990,9 @@ function renderTownList(){
   const f=SORTS[townSort][1],arr=townList.slice().sort((a,b)=>f(b)-f(a)||b.worth-a.worth);
   L.innerHTML=arr.map((p,i)=>{const m=p.id===myId(),a=accOf(p);
     const val=townSort==='acc'?(a<0?'<span class="dim">-</span>':Math.round(a*100)+'%'):townSort==='streak'?p.streak+'일':Number(p.worth).toLocaleString('ko-KR')+'<span class="dim small">코인</span>';
-    return`<div class="trow${m?' me':''}"><span class="rk${i<3?' m'+(i+1):''}">${i+1}</span><canvas width="${25*RK}" height="${25*RK}" data-av="${esc(p.avatar)}" data-h="${p.house|0}"></canvas><div><b>${esc(p.name)}${m?' (나)':''}</b><small>${esc((HOUSES[p.house]||HOUSES[0]).name)} · Lv ${p.level|0} · ${ago(p.updated_at)}</small></div><span class="tv">${val}</span></div>`}).join('');
+    return`<div class="trow${m?' me':''}" data-id="${esc(p.id)}" role="button" tabindex="0"><span class="rk${i<3?' m'+(i+1):''}">${i+1}</span><canvas width="${25*RK}" height="${25*RK}" data-av="${esc(p.avatar)}" data-h="${p.house|0}"></canvas><div><b>${esc(p.name)}${m?' (나)':''}</b><small>${esc((HOUSES[p.house]||HOUSES[0]).name)} · Lv ${p.level|0} · ${ago(p.updated_at)}</small></div><span class="tv">${val}</span></div>`}).join('');
   L.querySelectorAll('canvas').forEach(c=>charPreview(c,CHARS[c.dataset.av]?c.dataset.av:'boy',+c.dataset.h));
+  L.querySelectorAll('.trow').forEach(r=>{r.onclick=()=>openVisit(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')openVisit(r.dataset.id)}});
 }
 const floorTop=k=>k?TGY-k*TFH:TGY, floorH=k=>k?TFH:38;
 function townLayout(){
@@ -1030,9 +1051,101 @@ function townTap(e){
   const c=$('town'),r=c.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*240,ly=(e.clientY-r.top)/r.height*TCH;
   let best=null,bd=12;
   for(const id in townPos){const q=townPos[id],top=floorTop(q.k);if(ly<top||ly>top+floorH(q.k))continue;const d=Math.abs(q.x-lx);if(d<bd){bd=d;best=id}}
-  const p=best&&townList.find(x=>x.id===best);if(!p)return;sfx('click');
-  const a=accOf(p);toast(`${p.name} · ${(HOUSES[p.house]||HOUSES[0]).name} · 자산 ${Number(p.worth).toLocaleString('ko-KR')}코인${a>=0?' · 정답률 '+Math.round(a*100)+'%':''}`);
+  if(best)openVisit(best);
 }
+
+/* ── 친구 집 놀러 가기 · 방명록 ── */
+let VS=null,townNew=0;
+const HOST_LINES=['어서 와!','편하게 있어~','내 방 어때?','차트 같이 볼래?','또 놀러 와!'];
+const GUEST_LINES=['놀러 왔어!','집 좋다~','부럽다…','나도 이사 가야지!','가구 멋지다!'];
+const STAMPS=['놀러 왔어요!','집 너무 좋아요','같이 펜트하우스 가요!','오늘도 화이팅!','차트 공부 같이 해요'];
+const short=n=>{n=Number(n)||0;return n>=1e4?(n/1e4).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'만':n.toLocaleString('ko-KR')};
+const ago2=iso=>{const m=Math.floor((Date.now()-new Date(iso).getTime())/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
+function cleanItems(it){const o={};if(it&&typeof it==='object')for(const sl of SLOTS){const l=it[sl.id]|0;if(l>=1&&l<=sl.lv.length)o[sl.id]=l}return o}
+const actor=(av,name,tier,lines,x,me)=>({av:CHARS[av]?av:'boy',name:String(name),tier,lines,x,tx:x,face:1,wait:20+rnd()*40,talk:null,talkIn:15+rnd()*50,me});
+function stepActor(a){if(a.talk&&a.talk.t>0)a.talk.t--;else if(--a.talkIn<=0){a.talkIn=180+rnd()*240;a.talk={text:pick(a.lines),t:70}}if(a.wait>0){a.wait--;return}const d=a.tx-a.x;if(Math.abs(d)<0.6){a.wait=40+rnd()*90;a.tx=80+rnd()*95;a.face=a.tx>a.x?1:-1}else{a.x+=Math.sign(d)*0.6;a.face=Math.sign(d)}}
+function drawActor(a,t){
+  const x=Math.round(a.x),y=118,top=y-SPD[a.av][1]-(a.tier>=3?5:1);
+  drawChar(a.av,x,y,t,a.wait<=0&&Math.abs(a.tx-a.x)>0.6,a.face,a.tier);
+  if(a.talk&&a.talk.t>0)bubble(x,top,a.talk.text);
+  else{hx.font='7px Galmuri9, sans-serif';hx.textAlign='center';hx.textBaseline='alphabetic';hx.fillStyle='#000a';hx.fillText(a.name,x+0.5,top-1.5);hx.fillStyle=a.me?'#facc15':'#ffffff';hx.fillText(a.name,x,top-2)}
+}
+// 친구 방은 내 방 그리는 함수를 그대로 쓰고, 그리는 동안만 집·가구를 친구 것으로 바꿔 둔다
+function visitDraw(){
+  const c=$('vsRoom');if(!c||!VS)return;const o=hx,kh=S.house,ki=S.items;
+  hx=c.getContext('2d');hx.setTransform(RK,0,0,RK,0,0);
+  try{S.house=Math.max(0,Math.min(5,VS.p.house|0));S.items=VS.items||{};drawRoom(VS.f,t=>{for(const a of VS.actors)drawActor(a,t)})}
+  finally{S.house=kh;S.items=ki;hx=o}
+}
+function openVisit(id){
+  const p=townList.find(x=>x.id===id);if(!p){toast('동네 정보를 먼저 새로고침해 주세요');return}
+  sfx('click');const mine=id===myId();
+  VS={id,p,mine,items:mine?S.items:null,notes:null,noteErr:'',f:0,actors:[]};
+  if(mine)VS.actors=[actor(S.char||'boy',myName(),S.house,LINES,120,true)];
+  else VS.actors=[actor(p.avatar,p.name,p.house|0,(CRY[p.avatar]?[CRY[p.avatar]]:[]).concat(HOST_LINES),100,false),actor(S.char||'boy',myName(),S.house,GUEST_LINES,150,true)];
+  $('vsTitle').textContent=mine?'우리 집 방명록':p.name+'의 집';
+  renderVisit();openOv('visit');$('visit').querySelector('.ovb').scrollTop=0;
+  if(!mine)loadVisitItems(id);
+  loadNotes();
+}
+async function loadVisitItems(id){try{const h=await authH();const r=await sbFetch('/rest/v1/town_players?select=items&id=eq.'+encodeURIComponent(id),{headers:h});if(VS&&VS.id===id)VS.items=cleanItems(r&&r[0]&&r[0].items)}catch(e){}}
+function renderVisit(){
+  if(!VS)return;const p=VS.p,a=accOf(p);
+  $('vsBody').innerHTML=`<div class="room"><canvas id="vsRoom" width="${240*RK}" height="${128*RK}"></canvas></div>
+  <div class="hname"><b>${esc((HOUSES[p.house]||HOUSES[0]).name)}</b><span class="dim small">${VS.mine?'우리 집':esc(p.name)+'의 집'} · Lv ${p.level|0}</span></div>
+  <div class="cards"><div class="card"><b>${short(p.worth)}</b><span>자산</span></div><div class="card"><b>${a<0?'-':Math.round(a*100)+'%'}</b><span>정답률</span></div><div class="card"><b>${p.streak|0}일</b><span>연속 출석</span></div></div>
+  <h3>방명록</h3>
+  ${VS.mine?'<p class="small dim">친구들이 우리 집에 남긴 글이에요. 마음에 안 드는 글은 지울 수 있어요.</p>'
+  :`<div class="stamps">${STAMPS.map(s=>`<button class="chip" data-stamp="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <div class="nsend"><input class="namein" id="vsMsg" maxlength="40" placeholder="한마디 남기기 (40글자까지)" autocomplete="off"><button class="buy" id="vsSend">남기기</button></div>`}
+  <div id="vsNotes"></div>`;
+  $('vsBody').querySelectorAll('[data-stamp]').forEach(b=>b.onclick=()=>sendNote(b.dataset.stamp));
+  const sb=$('vsSend');if(sb){sb.onclick=()=>sendNote($('vsMsg').value);$('vsMsg').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendNote($('vsMsg').value)}}}
+  renderNotes();visitDraw();
+}
+function renderNotes(){
+  const L=$('vsNotes');if(!L||!VS)return;
+  if(VS.noteErr){L.innerHTML=`<p class="small dim">${esc(VS.noteErr)}</p>`;return}
+  if(!VS.notes){L.innerHTML='<p class="small dim">방명록을 불러오는 중…</p>';return}
+  if(!VS.notes.length){L.innerHTML=`<p class="small dim">${VS.mine?'아직 방명록이 없어요. 친구들에게 놀러 오라고 해 보세요!':'아직 방명록이 없어요. 첫 글을 남겨 보세요!'}</p>`;return}
+  L.innerHTML=VS.notes.map(n=>{const can=VS.mine||n.from_id===myId();
+    return`<div class="note"><canvas width="${25*RK}" height="${25*RK}" data-av="${esc(n.from_avatar)}"></canvas><div><b>${esc(n.from_name)}</b><small>${ago2(n.created_at)}</small><p>${esc(n.msg)}</p></div>${can?`<button data-del="${esc(n.id)}">지우기</button>`:'<span></span>'}</div>`}).join('');
+  L.querySelectorAll('canvas').forEach(c=>charPreview(c,CHARS[c.dataset.av]?c.dataset.av:'boy',0));
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delNote(b.dataset.del));
+}
+function noteMsg(e){if(e.status===404||/town_notes|schema cache/i.test(e.message||''))return'방명록은 곧 열려요. (개발자가 서버 설정을 하나 더 하면 돼요)';return townMsg(e)}
+async function loadNotes(){
+  if(!VS)return;const id=VS.id;
+  try{const h=await authH();const r=await sbFetch('/rest/v1/town_notes?select=id,from_id,from_name,from_avatar,msg,created_at&to_id=eq.'+encodeURIComponent(id)+'&order=created_at.desc&limit=30',{headers:h});
+    if(!VS||VS.id!==id)return;VS.notes=r||[];VS.noteErr='';
+    if(VS.mine){if(VS.notes[0]){TW.seen=VS.notes[0].created_at;twSave()}townNew=0;setTownDot(0)}}
+  catch(e){if(!VS||VS.id!==id)return;VS.noteErr=noteMsg(e)}
+  renderNotes();
+}
+async function sendNote(text){
+  const msg=String(text||'').replace(/\s+/g,' ').trim().slice(0,40);
+  if(!msg){toast('남길 말을 적어 주세요');return}
+  if(!VS||VS.sending)return;VS.sending=true;
+  try{const h=await authH();
+    await sbFetch('/rest/v1/town_notes',{method:'POST',headers:{...h,Prefer:'return=minimal'},body:JSON.stringify({town:TW.town,to_id:VS.id,from_name:myName(),from_avatar:S.char||'boy',msg})});
+    sfx('click');toast('방명록을 남겼어요!');const g=VS.actors[1];if(g)g.talk={text:[...msg].length>10?[...msg].slice(0,10).join('')+'…':msg,t:90};
+    const i=$('vsMsg');if(i)i.value='';await loadNotes();
+  }catch(e){toast(e.status===403||/row-level|policy/i.test(e.message||'')?'조금 있다가 다시 남겨 주세요 (10초에 한 번)':e.status===409?'이 친구는 동네를 떠났어요':noteMsg(e))}
+  if(VS)VS.sending=false;
+}
+function delNote(id){modal('방명록 지우기','<p>이 글을 지울까요?</p>',[['취소'],['지우기',async()=>{
+  try{const h=await authH();await sbFetch('/rest/v1/town_notes?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:h});toast('지웠어요')}catch(e){toast(noteMsg(e))}
+  loadNotes();
+}]])}
+// 우리 집에 새 방명록이 오면 동네 탭에 빨간 점
+function setTownDot(n){const b=document.querySelector('.tabs [data-go="town"]');if(b)b.classList.toggle('dot',n>0);const m=$('twMine');if(m)m.innerHTML='우리 집 방명록'+(n?` <b style="color:var(--r)">새 글 ${n}</b>`:'')}
+async function townCheckNotes(){
+  if(!TW.town||!SB()||inArtifact()||!myId())return;
+  try{const h=await authH();const r=(await sbFetch('/rest/v1/town_notes?select=id,from_id,created_at&to_id=eq.'+encodeURIComponent(myId())+'&order=created_at.desc&limit=30',{headers:h}))||[];
+    townNew=r.filter(n=>n.from_id!==myId()&&(!TW.seen||n.created_at>TW.seen)).length;setTownDot(townNew)}catch(e){}
+}
+setTimeout(townCheckNotes,4000);
+setInterval(()=>{if(!VS||!$('visit').classList.contains('on'))return;VS.f++;VS.actors.forEach(stepActor);visitDraw()},60);
 setInterval(()=>{if(view!=='town'||!$('town'))return;townFrame++;if(townSaid>0)townSaid--;stepTown();townDraw()},80);
 
 /* ───────── 겹쳐 뜨는 화면 ───────── */
