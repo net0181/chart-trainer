@@ -110,7 +110,7 @@ h3{font-size:16px;margin:14px 0 6px}
 .ov{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
 .ov.on{display:flex}
 .ovh{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:2px solid var(--line);background:#0b0f1c}
-.ovh b{flex:1;font-size:16px;color:var(--y);text-align:center}
+.ovh b{flex:1;min-width:0;font-size:15px;color:var(--y);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ovh .ghost{min-height:40px;padding:0 10px}
 .ovh .buy{min-height:40px}
 .ovb{flex:1;overflow-y:auto;padding:12px 16px 48px;max-width:560px;width:100%;margin:0 auto}
@@ -120,6 +120,9 @@ h3{font-size:16px;margin:14px 0 6px}
 .mark .dog{width:18px;height:16px;vertical-align:-4px;margin:0 3px}
 #title .mark,#gate .mark{text-align:center;margin-top:12px}
 #title .mark{display:inline-block;background:rgba(5,7,15,.75);padding:2px 8px;color:#94a3b8;opacity:1}#title .mark b{color:#cbd5e1}
+.legal{margin-top:14px;border:2px solid #7f1d1d;background:rgba(127,29,29,.18);padding:8px 10px;font-size:12px;line-height:1.6;color:#fecaca;text-align:left}
+.legal b{display:block;color:#f87171;font-weight:normal;margin-bottom:2px}
+.tlegal{position:relative;margin:12px auto 0;font-size:11px;color:#fca5a5;background:rgba(5,7,15,.75);padding:3px 8px;display:table;line-height:1.5}
 #guide{z-index:33}#charsel{z-index:34}#viewer{z-index:25}
 #viewer iframe{flex:1;border:0;width:100%;background:#0e1220}
 #gate{z-index:35;align-items:center;justify-content:center;padding:20px}
@@ -260,6 +263,7 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
     <div class="gmsg" id="gmsg"></div>
     <button class="big" type="submit">입장하기</button>
     <p class="small dim">코드는 개발자에게 받은 사람만 쓸 수 있어요. 한 번 입력하면 이 기기에서 기억해요.</p>
+    <div class="legal"><b>⚠ 무단 배포 금지</b><span class="legalText"></span></div>
     <p class="mark"></p>
   </form>
 </div>
@@ -287,6 +291,7 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
   <div class="tbtm">
     <button class="start" id="startBtn">GAME START</button>
     <div class="tlinks"><button class="ghost" data-open="guide">게임 설명서</button></div>
+    <p class="tlegal">무단 복제·배포 및 접속 코드 공유 시 민·형사상 책임을 질 수 있습니다.</p>
     <p class="mark"></p>
   </div>
 </div>
@@ -362,7 +367,7 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
     </table>
     <ul>
       <li>가구는 14종류(침대, 책상, 모니터, 의자, 조명, 식물, 러그, 책장, 액자, 소파, TV, 반려동물, 수족관, 트로피)이고 단계별로 업그레이드돼요.</li>
-      <li>좋은 가구는 좋은 집으로 이사해야 살 수 있어요. 집이 좋아질수록 친구의 옷차림도 바뀌어요.</li>
+      <li>좋은 가구는 좋은 집으로 이사해야 살 수 있어요. 신축 아파트부터는 친구 머리 위에 왕관이, 펜트하우스부터는 반짝이가 생겨요.</li>
     </ul>
     <h3>7. 기록 탭</h3>
     <ul><li>단계별·지표별 정답률을 보여주고, 가장 약한 지표를 골라 집중 연습할 수 있어요.</li></ul>
@@ -370,6 +375,8 @@ input[type=range]{flex:1;max-width:220px;accent-color:#facc15;min-height:32px}
     <ul><li>오른쪽 위 <b>설정</b>에서 캐릭터·이름 바꾸기, 배경음악·효과음·음량, 게임 설명서, 개발자 문의, 기록 초기화를 할 수 있어요.</li></ul>
     <h3>9. 저장</h3>
     <ul><li>기록은 이 기기에 자동 저장돼요. 앱을 지우거나 브라우저 데이터를 지우면 처음부터 다시 시작해요.</li></ul>
+    <h3>10. 저작권 · 이용 안내</h3>
+    <div class="legal"><b>⚠ 무단 배포 금지</b><span class="legalText"></span></div>
     <p class="small dim" style="margin-top:20px">문제의 차트는 연습용 가상 차트이고, 정답은 지표 매뉴얼의 규칙으로 계산해요. 실제 시세가 아니며 투자 권유가 아닙니다.</p>
   </div>
 </div>
@@ -676,44 +683,21 @@ const ART={
 const CHARS={boy:{label:'남자',name:'지훈'},girl:{label:'여자',name:'서연'},rabbit:{label:'토끼',name:'토토'},dog:{label:'강아지',name:'콩이'},chick:{label:'병아리',name:'삐약이'},hamster:{label:'햄스터',name:'햄찌'},cat:{label:'고양이',name:'나비'}};
 const CRY={rabbit:'깡총!',dog:'멍멍!',chick:'삐약!',hamster:'찍찍!',cat:'야옹~'};
 const LINES=['오늘도 차트 공부!','RSI 30 아래였나…','거래량 터졌다!','펜트하우스 가고 싶다','관망도 실력이야','손절은 미리 걸기!','캔들 읽는 중…','정배열이다!','펀딩비가 뜨겁네','오늘 미션 10문제!'];
+// 캐릭터 그림 (픽셀 스프라이트, 앞모습). 걸을 때 통통 튀고, 좋은 집으로 갈수록 장식이 붙는다
+const SPR={"boy":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAATCAYAAABPwleqAAACzElEQVR4nH2UTW8TVxSG79eMncCuVYgzTioEtUJsCQkiIojHUhukSt0jFpX6A7ps6w+gWbRLtmDs8ZgF26obVGInMeoCBFXXFUE4tqVQtVIX7SaoKng8D5oxVT6KuNLRzNw5z/uO7jlnhDi0tNYoKVFCooWM73UUQnE49yAoFAmpKOdnuFpwKOYdvlp2KBdSLE0lx4LyLSJGCK64DqW8Q6UwjrLrUM6nuVZI8c3KB/GzdRhWQvH1hRlWV+aouA7XPpqjFDkvO1TcNKsfz1JxZ2L4SiGNEmJPQApF2U1TclOUCilWV45TdNN86TpUVub47pMTFJePUcpPU8ynDsJKaD6bT0K/w3B7g1fdTYJui7C3QdDbZNjrMOy2GHXbfLE0jRRyD9ZScymThN56rGpZJoZHg/sMe21sY7CkJNz5iflJgdp/8tFnf+oYGKxHmxitCbZbBDG8HpcqKlkkdnFhFkva+50NwdZdwn4HWwsmIufe2DkYdLCNRitJOLjPqLeJrSb3YEtqgq01RjsPCPod/n3+M2G/Bf0NRv1Nhr/9Eu8z6BD+/hijrYPlmrATvG9rhtvrhM8fEm63oPsjo2ctwp1HDJ+uMSEEk4nk/5tEKU3CSI4IwZ1mna17Ddrffs4Pxcs0vSpHpeCIpbHMIVclFY1alaZXo9nwxuF7+L6HV6/SbNSp127S8Or4DQ9Lad44Kl49afPn4+9RRtG87VOv3cL3G3ieh+fVqd2qxmA0NNHJB0/voSMBqSyGv7bRQqC1IrtwllxukVx2kUwmF1+z2TOcPXN+PF1S8fLJ2hge21tIaZBKkzm1RPZ0gZMnc/HLDzOnmV9YJLtwDikVJsrb32F73WIzVf2L2eYuqet/IFTUSRaOt8ux2i5SGYTUb59rqZO8d+Nv0v4/pKJkk0Coaab8F0zVXyDMJELZ7/gpRK0nI4f/SqJj93EcXK8BFPO+k5aUMzUAAAAASUVORK5CYII=","girl":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAVCAYAAACkCdXRAAADhklEQVR4nJWU3U8cZRSH34+ZWXYbrxq7LCwsuwsBF1IT6QqGjwb2C+4raXrhhRETjF4WsIGtZbeo/4fpjb1qonykNqb2Q6tXeiOltNKWP8DUGllm5rHzLkQEY8NJTmbyTubJeX/nd44QRwylLKSyOOp//wHS9Pf10dfXjxBHACplI5VEC4UUElspbK3J9vbSk8kgpXo5zJI2tpQcE4K50QTlkQSzg0102ZKIpcl0dhGybGxtIaVEiCD1YbBWDo6QfDqWpjySYj6XYH40wYXhZuZOtxB1JJYUKCHQSqGUIpvNcqq3FyEOVOpIRaWYolpKs5Cvw4LqAuDc6VbzrVJIM/XGCQPs7nmN7u5uunsyuxXuaSTqV6uUUiwU6lnOtzGfS3JxtLUOzSUpjyZM5WEpCWlNJpNB6wPXlELw+Xia6liaiyMJquPtVIpp5nJJFktpPsjGOD/QRDkXp1JqM/CopVDyAEgphwB2uZRicTzF1JuNnOmw4P4S/vpXsPWdeXpr1+CXq1SK7VzKJ6gWWnHUAa2k1MwOxakWU0wPxpjoDMP6Et6Dr3E3VvE3b+A+WDJd9rfucLY9zMxAjGoxSTwsEHKf56RQRuRPckkmM6/gPf0BSwWaKLxHN/AfXaf28Lo587bu8nY6xOTJ41wutplGBJ78x1svDhbySaPPuY4GvK172KpuVO/xTfjtG2qbt2iwFbWNFSZSNpM9ERZLKbQQOGpXNyUUlXzSWKHREjy7dwVvfYWGkMbRGh5/i795k+2nd4mELLyNVdz1FTotwYWhFj4rpXk/GzdTUocV0pQLST58q4nIC+e7vy6z/fAW7v1Vo5n35I7J7bVVamvLuE9u0+kIPuqPUcm38G5vU91ngV6B8POFJOcH45zJvEpEa2LHbH7/8QpXpydYrbyHt7bM2YEuGiMOjbZk6lSMmeEWLuVaeOf1aH3wg07ODMapjnUwPdyMowVW3YT4Xo3nP12j9vMKf37/JX89f0bYtgjZmnMnTzA73MrHQ1Hs/UMfVHdcCaKWoMES2LbGdV3AIwgfcHdq+G4Nt1bDVgJbCsJKEnWCWT046FJhC0FzSGKHNL6/w174vm8yCM/zTAf/uP2F2RqHQfvM6yjL+GkP5ns+7o5rnubdrRnLOEYK+f87TcuQGS1TiY8BBRW4rofredTc7X+b9KUhNVIGy89BmI2rd/eVPry39sXfil1JvzklgBcAAAAASUVORK5CYII=","rabbit":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAXCAYAAADUUxW8AAACJklEQVR4nH1UW24bMQxcUY+1z9TPfvY4RT6KNgaKwidpUAfpgXKDoEXR/sVeiqKmJb1OnTi2AGElLYccDUkNw8sRIoaQcXxENMLPLw3KI7gymBmpLNyYUkFripQyYh5fdxAogacJvSoaNzekkt0RdgLZClJenAHHjMaC+vkOu9UdiMgnc8Xu/VfgB6OUc2DKHpFXt9itbs3Ip1RB/bABdopSztLO0KaoDt4ghOBz2k3gj98ABlJKGIZw6oBiRteOer0BX2+eaAtX8KdjMJ2Cg6laG+TqBu3qBjlnn8IC+fIdqP0COCaoKnQSKIuvKzNaa+ii6O0AfmXkmAB0NzJjG3YNc+Lr3iEiiPRCcaIEnQHA4Xs6zIH2/px6zqMrvY+mHvEJYNGN+nxmTIZhLlWKxYHm1Ybdy4Q67M3YUnagv9/PYFuYVzPuTbFcLh3cpLlYTdX3Ks0kQe8KlQmRChxs3gyIqliU0aM3bXj35q3/G8cRnRvQ7M6CrnUf3WpataFPDEj39HiDCAMqaJVdZWwZXfo+jSL/RaOwwPbhJ9TyWiuaiNe01OrOTBNbK0/Qx0fEWJ6nK8aIEAsCBb+j7e17EDDnAivhGPP5nq5cUWt16sZgmianbY9BSmdakqh4y4nV90zZQPf3954Jc1rGEdZ9J2CpjPV6vTf8tz40hs5FY3f/8/sXApVz0TOG4Cq6EZGnA4EIIRBiWl5+BIdgr8URtZBnIU/p/gWdD6z0yTpfvQAAAABJRU5ErkJggg==","dog":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAARCAYAAADdRIy+AAACyUlEQVR4nI2UT28bRRiH56/XtiouHAwcW6Ry4MZn4CM0kRVaKQ1xbK8diURJqeDOuTRuLLUNirPrtRN6RuIDwGcoSly1SXbX680NIW4Pmk0DVBAlr/RqNaOdZ+b3e98ZIS4JbSxWaaxWGKUw5l+pDZet+y9IGIzUBSyLuiRhm9hl0OI0bHMctKi4DaTGSIuSpcvhWkh++36Ol1t10rBFNu6cA4MWcdAkDtqchj5J6JOGbdK9FkaK/wdaW+Kwd4fDXp3M/Rz5TEcd0qED/PN16cBuo+lemzRYwVP2XaiWms9qksmTBSZbdWZDB3PZJht338JXiYc+6f4a08CBWqS7K6RBkyRsFRa9hRlKSjPp1ZlsL3D0aJ486pCPfcpKcUMKpqMu6WiVJPKpalnInRYnbBay00GDirZo56eRisnWHSa9eV5tL3D4aI7ZqEs29ikpWWQ2Xj0HDrtYKUmjLtmoQ7bnoA3S3SXSwTKOJVy1Xj+e51Vvnjf9BWpKkI8fMgt8PK0oCUEWdahJQba/hhWCWf8hefQ1H7u5sEkyWCLZXcZcyHa9Nnk8x5sndWpWkUXf8vv2d8zGG5y9WOeTsuDzDzVx6BOPviLrb5KPvuEDKcid7GdfUNICKy98VBYjBEZKKtqjaizJXoez/XXODtZJDzaZ/figkJxEq8yidfIXG5SkxVMaLQRWXdHsFaUpS4EnBGfRCvlBE0+KwoL3lbr+TbkIrwDKAvjHL5Y/fxWUpCyUVJy3WqGlvT7Y+ZoNm+RBg58e3ObntU+Jd5Y47t+j6qBGcBRsFFfwapiUnDz/ktOdxaLCL/v3OXl+n9NBg5OdJZIfFqkqwVG4iZHXeCiskrx+dpfjp3eLnqwZRUUITgYN4sEyyc4iH2lBPGxeXYzCP20pi/OC3H5P4CmDVrp4xm7dENz0XHEkVXUNuX9HIcUgZfndRcX4ctBfCWz0YiM4UEAAAAAASUVORK5CYII=","chick":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAARCAYAAADUryzEAAAB60lEQVR4nJWTS24TQRCG69E9Y8dhgYQUpHAAHjtOw0FYILYRh2HDCTgCbOJ52BwhWwgh9sx8qHoQskgMoqVRj1p/f1X1V7XIkeWuxJ7dqLNxTHd01SbUSViaUPl/ADw5OT5XbtaCm2BmJPN/Q7I7KoKJUKuw3yi7bj5zESqT45Dkxv7LGbvGGfrMbq3QKWOr7Fpl6Jx955ykeyBqiWzCuKmYWoFOmJoAGFP89wK9MnXO2GWq9Icnrs6wVaatMzYhNOitgNgYbBT6uDzD6hy+HHhiogxtiKSkukiRjZbo49ZYJmGV47IWwMOVYHqQRbaodY4Ye7Rvamum1hg7L4CIynYGVH4ASJa47RZzyq0wNFbcHrqKm7cnpebTJCw8ypGiGzaJ623CYj5SMqYm/645TAwDx3UAjbEJDzJTPxtaNL2WFsd8iHuIUkmtCEoXlKmR0gUC0Pls5i/A2EVrBXdHXCuGy1RqnzqdRQELQOsliwDGWUAi+vVn5dung3lIZiyzsV87NBXTOjNeOkNTMzVLxjhrMmNfs+9rkurdYco5szDh+8fE/t0zXr2cxzc6cvVeufogPM4x4vdcPmznj4vn3F684EmS8gYeuXDz5ilfX5+z0oD+BZDUOFVhZcK5Rq+dB67l4pkIJ3L3Wf8EAomfyIok08kAAAAASUVORK5CYII=","hamster":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAACN0lEQVR4nHWTzU4UQRDH+2uWELxrPBpRn8BX8qAPgOEGszOzO8SbmogeJEEQPAg7s7ugRy969RHE8LEzQ3Zhxd35+JkZMEBc/0mnq6ur/tXVVSXEFWgh0dJCTICSGi0VSsqJ90JKyd66z89Nn5pSGCUxWmOURiuJpRQHH13237lIaf4lKY16K8tEWzZxe4nDbYde0CBu+xy0HKJWnWj5JcO1V5MJyqi3a4qjbbtyOmo5JJ0GSdcnCupE3SZRWOfRw1sTokuLmtAchg16oceMVsRtj+OuS9ypk+w2SD75RKFNFDoYra6TGKk42rKJApc4bGKMQgtBv9PgKLAxUjKtJHHokLQ99tbnUPpKGkZIomCRuGUThz5GCSwhGO995SBsVvK01sShy6DTJGktYGnNRekUP97PEXU8BsEzBq/fQH5GNjrjzo0ZimxEkZ7R2/A5WX3OIGxw3HFIdjykVAgjNf1ug6TtctzxYXxKQU6aj8mzMVmakqY5RZEzDDz6bY9kp/wbF1USKKWJWwv0Aw/yX0AGRUFelE5FtbLyDBR5yu/PSwx2m0Rdh9JXWNKwH7hErUXI0sqBgktcyOf6giJLq0pZSl72g1SqyjPPM/LRCLKCPD9/QaXLM7LRmCLNyNMRM1Vb166XckpPcdMYRvYG4xdt7s7O8uD+PaSQPH3ymJP5t0TOKt+/fUGZCZ1YdaO0GNY3Oa1/QKvzoSr3gbPO0F7jdH4F6z/DJv4a16ShJq5HsKSeqC/xB21W5y0K+RPPAAAAAElFTkSuQmCC","cat":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAARCAYAAADQWvz5AAACDElEQVR4nI2US24TQRCGu6p6HCQugNiwRZAVh7Mc5BOwRUFwADAeP/D0a2xHysLxZCJxCyJL4RQ/6ooNwsEOI42murvq67+qq8eYvYdYsD+3/4g84iOGUE9mIOaDjnmt/ViC6QisMAZ3505hhgjMBYzhHRjGMuLnIX6+K1EQHQZ1hLD0DslV6PV6WCwW6Ha7mM/nOh6Px/CjCe7Ox7DmCCjnHp1D9BXOzs4UkL8hBPT7ffhZherbDPOQwHQg/ZwGMyM6jxg8YoyIMeDiYrm1o66FKm8UIA9SYwsWuYd4D185VUBECMEhpXtIXhcWhXmXfbyOeXeCxE+0mDmt4XD4F2gyGiJ4j7quIVufvFlwFVJwOiayf5TlIGstRmUJX1VIKamC6/UVChatVfYxZJBCQPAOMXpY7TnaKSpgiDVwMhojuHsFq9UKzdUKHRF8v2nVXq9XqFNCigGz2VThLBbmd0+pPFaZOa2maXB5eYlmfYX2eo2bttG3bRs0zRqLea2b55iDLdDtvlV1zAQrrKcj2S4EIgwyeb7z6DXatoIowHIONGoXHQETaTqiHf8fEFcO4MqvePH8GTabW2xufyBMJgjTKRbO6XVhfnoc9un9B8TBF6RygEIYtrCqpJkv0dQLLEdjVWnMyXEQSQEyjNcvX0F42yMkOLEdvDk91RrRsSLvJfjgRIh2Nfr37+MXdy+QTp3s/uQAAAAASUVORK5CYII="};
+const SPD={"boy":[15,19],"girl":[19,21],"rabbit":[15,23],"dog":[20,17],"chick":[16,17],"hamster":[16,15],"cat":[18,17]};
+const SIMG={};for(const k in SPR){const im=new Image();im.src=SPR[k];SIMG[k]=im}
 function drawChar(kind,x,y,t,moving,face,tier){
-  const st=moving&&Math.floor(t/5)%2,bob=moving&&st&&kind!=='boy'&&kind!=='girl'?1:0;y-=bob;
-  R(x-4,y+bob-1,9,2,'#00000033');
-  let eyeY=y-14;
-  if(kind==='boy'||kind==='girl'){
-    const skin='#f2c9a0';
-    if(kind==='boy'){const shirt=['#6b7280','#3b82f6','#10b981','#f59e0b','#1f2937','#f8fafc'][tier];
-      R(x-2,y-5,2,5,'#334155');R(x+1,y-5,2,5,'#334155');
-      R(x-3,y-11,7,6,shirt);R(x-4,y-10,1,5,shirt);R(x+4,y-10,1,5,shirt);R(x-4,y-5,1,1,skin);R(x+4,y-5,1,1,skin);
-      if(tier>=3)R(x,y-11,1,4,'#dc2626');if(tier===4){R(x-3,y-11,1,6,'#111827');R(x+3,y-11,1,6,'#111827')}
-      R(x-3,y-17,7,6,skin);R(x-3,y-18,7,2,'#3b2a20');R(face>0?x-3:x+3,y-16,1,2,'#3b2a20');eyeY=y-14}
-    else{const dr=['#f472b6','#c084fc','#34d399','#fbbf24','#111827','#f8fafc'][tier],hair='#6b3f1f';
-      R(x-2,y-4,2,4,skin);R(x+1,y-4,2,4,skin);
-      R(x-4,y-8,9,4,dr);R(x-3,y-12,7,4,dr);R(x-4,y-11,1,4,skin);R(x+4,y-11,1,4,skin);
-      if(tier>=3)R(x,y-12,1,1,'#facc15');
-      R(x-3,y-18,7,6,skin);R(x-4,y-19,9,2,hair);R(x-4,y-17,1,7,hair);R(x+4,y-17,1,7,hair);R(face>0?x-3:x+1,y-17,3,1,hair);
-      R(x-2,y-14,1,1,'#f9a8d4');R(x+2,y-14,1,1,'#f9a8d4');eyeY=y-15}
-    const shoe=kind==='boy'?'#111':'#7c2d12';
-    if(moving){R(st?x-3:x-2,y-1,3,1,shoe);R(st?x+1:x+2,y-1,3,1,shoe)}else{R(x-2,y-1,2,1,shoe);R(x+1,y-1,2,1,shoe)}
-    if(tier<5){R(x-1+(face>0?1:0),eyeY,1,1,'#111');R(x+1+(face>0?1:0),eyeY,1,1,'#111')}
-  } else {
-    const fo=moving?(st?1:-1):0;
-    if(kind==='rabbit'){const c='#f8fafc';R(x-3+fo,y-2,3,2,c);R(x+1-fo,y-2,3,2,c);R(x-3,y-9,7,7,c);R(x-1,y-7,3,4,'#fce7f3');R(x-3,y-15,7,6,c);
-      R(x-2,y-22,2,7,c);R(x+1,y-22,2,7,c);R(x-1,y-21,1,5,'#f9a8d4');R(x+1,y-21,1,5,'#f9a8d4');R(x,y-12,1,1,'#f472b6');R(face>0?x-4:x+4,y-6,1,2,c);eyeY=y-13}
-    if(kind==='dog'){const c='#d6a46b',d='#8b5a2b';R(x-3+fo,y-2,2,2,d);R(x+2-fo,y-2,2,2,d);R(x-3,y-9,7,7,c);R(x-1,y-7,3,4,'#f5deb3');R(x-3,y-15,7,6,c);
-      R(x-4,y-15,2,5,d);R(x+3,y-15,2,5,d);R(x,y-11,1,1,'#111');R(x,y-10,1,1,'#f472b6');R(face>0?x-5:x+4,y-8-(Math.floor(t/4)%2),2,1,c);eyeY=y-13}
-    if(kind==='chick'){const c='#facc15';R(x-2+fo,y-1,2,1,'#f97316');R(x+1-fo,y-1,2,1,'#f97316');R(x-4,y-9,9,8,c);R(x-3,y-13,7,4,c);R(x-3,y-10,7,1,c);R(x,y-14,1,1,c);R(x+1,y-15,1,1,c);
-      R(face>0?x+1:x-2,y-10,2,1,'#f97316');R(face>0?x-4:x+4,y-7,1,3,'#eab308');eyeY=y-11}
-    if(kind==='hamster'){const c='#f0b46b';R(x-3+fo,y-1,2,1,'#f9a8d4');R(x+2-fo,y-1,2,1,'#f9a8d4');R(x-4,y-10,9,9,c);R(x-2,y-7,5,5,'#fff7ed');R(x-3,y-13,7,3,c);
-      R(x-3,y-14,2,1,'#e08a3c');R(x+2,y-14,2,1,'#e08a3c');R(x-3,y-10,1,1,'#f9a8d4');R(x+3,y-10,1,1,'#f9a8d4');R(x,y-10,1,1,'#7c2d12');eyeY=y-11}
-    if(kind==='cat'){const c='#9ca3af',d='#6b7280';R(x-3+fo,y-2,2,2,c);R(x+2-fo,y-2,2,2,c);R(x-3,y-9,7,7,c);R(x-3,y-8,7,1,d);R(x-3,y-5,7,1,d);R(x-3,y-15,7,6,c);
-      R(x-3,y-17,2,2,c);R(x+2,y-17,2,2,c);R(x-2,y-16,1,1,'#f9a8d4');R(x+2,y-16,1,1,'#f9a8d4');R(x,y-12,1,1,'#f472b6');R(x-5,y-12,2,1,'#e5e7eb');R(x+4,y-12,2,1,'#e5e7eb');R(face>0?x-5:x+4,y-10,1,6,c);eyeY=y-13}
-    if(tier<5){R(x-2,eyeY,1,1,'#111');R(x+2,eyeY,1,1,'#111')}
-    if(tier>=3){const ny=kind==='chick'||kind==='hamster'?y-9:y-9;R(x-2,ny,2,1,'#dc2626');R(x+1,ny,2,1,'#dc2626');R(x,ny,1,1,'#991b1b')}
-  }
-  if(tier>=5){R(x-3,eyeY,7,1,'#111');R(x-2,eyeY+1,2,1,'#111');R(x+1,eyeY+1,2,1,'#111')}
+  const im=SIMG[kind]||SIMG.boy,[w,h]=SPD[kind]||SPD.boy,step=moving&&Math.floor(t/5)%2,bob=step?1:0;
+  R(x-Math.ceil(w/2)+1,y-1,w-2,2,'#00000033');
+  const lx=x-Math.floor(w/2),ty=y-h-bob;
+  if(im.complete&&im.naturalWidth){hx.imageSmoothingEnabled=false;
+    if(face<0){hx.save();hx.translate(lx*2+w,0);hx.scale(-1,1);hx.drawImage(im,lx,ty);hx.restore()}else hx.drawImage(im,lx,ty)}
+  // 신축 아파트(3)부터 왕관, 펜트하우스(4)부터 반짝이
+  if(tier>=3){const cx=x,cy=ty-3;R(cx-3,cy+1,7,2,'#facc15');R(cx-3,cy,1,1,'#facc15');R(cx,cy-1,1,2,'#facc15');R(cx+3,cy,1,1,'#facc15');R(cx,cy+1,1,1,'#ef4444')}
+  if(tier>=4&&Math.floor(t/8)%3===0){R(lx+w+1,ty+2,1,3,'#fef08a');R(lx+w,ty+3,3,1,'#fef08a')}
 }
-const charTop=k=>k==='rabbit'?24:k==='chick'||k==='hamster'?17:k==='girl'?21:20;
+const charTop=k=>(SPD[k]||SPD.boy)[1]+((S&&S.house>=3)?5:1);
 function bubble(x,y,txt){hx.font='8px Galmuri9, sans-serif';hx.textBaseline='alphabetic';hx.textAlign='left';const w=Math.ceil(hx.measureText(txt).width)+6,bx=Math.max(1,Math.min(239-w,Math.round(x-w/2)));R(bx,y-12,w,10,'#ffffff');R(x-1,y-2,3,2,'#ffffff');hx.fillStyle='#0b1020';hx.fillText(txt,bx+3,y-4)}
 const P={x:120,tx:150,face:1,wait:20,jump:0,say:null,talk:null,talkIn:90};
 function person(t){
@@ -953,10 +937,10 @@ $('startBtn').addEventListener('click',()=>{audioInit();sfx('start');bgmStart();
 
 /* ───────── 캐릭터 고르기 ───────── */
 let csPick='boy';
-function charPreview(canvas,kind,tier){const o=hx;hx=canvas.getContext('2d');hx.clearRect(0,0,26,26);drawChar(kind,13,25,0,false,1,tier);hx=o}
+function charPreview(canvas,kind,tier){const im=SIMG[kind];if(im&&!im.complete){im.addEventListener('load',()=>charPreview(canvas,kind,tier),{once:true});return}const o=hx;hx=canvas.getContext('2d');hx.clearRect(0,0,canvas.width,canvas.height);drawChar(kind,canvas.width>>1,canvas.height-1,0,false,1,tier);hx=o}
 function openCharsel(first){
   csPick=S.char||'boy';$('csClose').style.visibility=first?'hidden':'visible';
-  $('chars').innerHTML=Object.entries(CHARS).map(([k,v])=>`<button class="ch${k===csPick?' on':''}" data-ch="${k}"><canvas width="26" height="26"></canvas>${v.label}</button>`).join('');
+  $('chars').innerHTML=Object.entries(CHARS).map(([k,v])=>`<button class="ch${k===csPick?' on':''}" data-ch="${k}"><canvas width="25" height="25"></canvas>${v.label}</button>`).join('');
   $('chars').querySelectorAll('.ch').forEach(b=>charPreview(b.querySelector('canvas'),b.dataset.ch,S.house));
   $('nameIn').value=S.charName||CHARS[csPick].name;openOv('charsel');
 }
@@ -995,7 +979,7 @@ function renderSettings(){
   const k=S.char||'boy',dn=CONFIG.devName,de=CONFIG.devEmail;
   $('setBody').innerHTML=`
    <h3>내 캐릭터</h3>
-   <div class="me"><canvas id="meCv" width="26" height="26"></canvas><div><b>${esc(S.charName||CHARS[k].name)}</b><small>${CHARS[k].label}</small></div><button class="ghost" id="chChar">바꾸기</button></div>
+   <div class="me"><canvas id="meCv" width="28" height="28"></canvas><div><b>${esc(S.charName||CHARS[k].name)}</b><small>${CHARS[k].label}</small></div><button class="ghost" id="chChar">바꾸기</button></div>
    <h3>소리</h3>
    <div class="setrow"><span>배경음악</span><button class="tog${S.bgm?' on':''}" data-tog="bgm">${S.bgm?'켜짐':'꺼짐'}</button></div>
    <div class="setrow"><span>효과음</span><button class="tog${S.sfx?' on':''}" data-tog="sfx">${S.sfx?'켜짐':'꺼짐'}</button></div>
@@ -1011,6 +995,8 @@ function renderSettings(){
    </div>
    <h3>데이터</h3>
    <div class="btnrow"><button class="ghost" id="resetBtn">기록 초기화</button>${CONFIG.accessHash?'<button class="ghost" id="lockBtn">접속 잠그기</button>':''}</div>
+   <h3>저작권 · 이용 안내</h3>
+   <div class="legal"><b>⚠ 무단 배포 금지</b><span>${legalText()}</span></div>
    <p class="small dim" style="margin-top:16px">차트 트레이너 v2 · 문제의 차트는 연습용 가상 차트이며 투자 권유가 아닙니다.</p>`;
   charPreview($('meCv'),k,S.house);
   $('chChar').onclick=()=>{sfx('click');openCharsel(false)};
@@ -1026,6 +1012,9 @@ function renderSettings(){
 /* ───────── 시작 ───────── */
 // 워터마크: Made with (픽셀 강아지) by 개발자
 const DOG='<svg class="dog" viewBox="0 0 9 8" role="img" aria-label="강아지" shape-rendering="crispEdges"><rect x="1" y="1" width="7" height="6" fill="#d6a46b"/><rect x="0" y="0" width="2" height="4" fill="#8b5a2b"/><rect x="7" y="0" width="2" height="4" fill="#8b5a2b"/><rect x="3" y="4" width="3" height="2" fill="#f5deb3"/><rect x="3" y="3" width="1" height="1" fill="#111"/><rect x="5" y="3" width="1" height="1" fill="#111"/><rect x="4" y="4" width="1" height="1" fill="#111"/><rect x="4" y="6" width="1" height="1" fill="#f472b6"/></svg>';
+// 저작권·무단 배포 경고문
+function legalText(){const who=CONFIG.mark||CONFIG.devName;return `이 앱과 안에 담긴 그림·글·문제 등 모든 콘텐츠의 저작권은 개발자${who?`(${esc(who)})`:''}에게 있습니다. 개발자의 허락 없이 복제·배포·공유하거나 접속 코드를 다른 사람에게 알려주는 행위를 금지하며, 위반 시 관련 법령에 따라 민·형사상 책임을 질 수 있습니다.`}
+document.querySelectorAll('.legalText').forEach(e=>e.innerHTML=legalText());
 if(CONFIG.mark)document.querySelectorAll('.mark').forEach(m=>m.innerHTML=`Made with ${DOG} by <b>${esc(CONFIG.mark)}</b>`);
 renderAll();drawRoom(0);
 if(!unlocked())openOv('gate');else showTitle();

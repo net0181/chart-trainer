@@ -686,5 +686,27 @@
 <p class="d">지표는 과거 가격으로 계산한 <b>확률의 힌트</b>일 뿐 미래를 보장하지 않습니다. PIXEL TRADING FLOOR의 판정도 마찬가지이며, 이 앱은 실제 주문을 넣지 않습니다. 매매 결정과 손익은 본인 책임입니다.</p>
 </div>
 <a class="top" href="#">▲ 맨 위로</a>
+<script>
+// 게임 안(공부 탭)에서 열면 주소의 #장 이름에 해당하는 한 장만 보여준다
+if (document.documentElement.classList.contains('embed')) {
+  const wrap = document.querySelector('.wrap'), chapters = {};
+  let cur = null;
+  for (const el of [...wrap.children]) {
+    if (el.tagName === 'H2' && el.id) { cur = document.createElement('section'); cur.className = 'chap'; cur.dataset.ch = el.id; el.before(cur); chapters[el.id] = cur; }
+    else if (el.tagName === 'HR') cur = null;          // 마지막 안내문은 모든 장에 함께 보인다
+    else if (!cur) { if (!el.matches('hr ~ *')) el.classList.add('intro'); continue; }
+    if (cur) cur.appendChild(el);
+  }
+  const st = document.createElement('style');
+  st.textContent = '.embed .intro,.embed .chap{display:none}.embed .chap.on{display:block}.embed .chap>h2:first-child{margin-top:4px}';
+  document.head.appendChild(st);
+  const show = () => {
+    const id = decodeURIComponent(location.hash.slice(1)), ch = chapters[id] || chapters.basic;
+    for (const c of Object.values(chapters)) c.classList.toggle('on', c === ch);
+    window.scrollTo(0, 0);
+  };
+  addEventListener('hashchange', show); show();
+}
+</script>
 </body>
 </html>
