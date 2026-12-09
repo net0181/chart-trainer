@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지표 매뉴얼 — 완전 초보용</title>
+<style>
+  :root{--bg:#0e1220;--panel:#161c30;--line:#263252;--text:#e5e7eb;--dim:#94a3b8;--yellow:#facc15;--blue:#7dd3fc;--green:#22c55e;--red:#ef4444;--purple:#a78bfa;--orange:#fb923c}
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75;margin:0;font-size:16px}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+  a{color:var(--yellow)}
+  h1{color:var(--yellow);font-size:30px;margin:10px 0 4px}
+  h2{color:var(--blue);font-size:24px;border-bottom:2px solid var(--line);padding-bottom:6px;margin:56px 0 14px;scroll-margin-top:16px}
+  h3{color:#fde68a;font-size:18px;margin:26px 0 8px}
+  p{margin:8px 0}
+  b{color:#fff}
+  .lead{color:var(--dim)}
+  .toc{background:var(--panel);border:1px solid var(--line);padding:14px 18px;columns:2;column-gap:30px}
+  .toc a{display:block;color:var(--text);text-decoration:none;padding:2px 0}
+  .toc a:hover{color:var(--yellow)}
+  .one{background:#1c2540;border-left:5px solid var(--yellow);padding:10px 14px;margin:12px 0;font-size:17px}
+  .like{background:#1a2236;border:1px dashed #3b4a75;padding:10px 14px;margin:12px 0}
+  .like::before{content:'🧸 쉽게 비유하면';display:block;color:var(--purple);font-weight:bold;font-size:14px}
+  .fig{background:#0b0f1c;border:1px solid var(--line);padding:12px;margin:14px 0;text-align:center}
+  .fig svg{width:100%;height:auto;max-width:760px}
+  .fig .cap{color:var(--dim);font-size:13px;margin-top:6px}
+  .sig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .sig>div{padding:12px 14px;border:1px solid}
+  .sig .L{border-color:#166534;background:#0f2418}
+  .sig .S{border-color:#7f1d1d;background:#2a1212}
+  .sig h4{margin:0 0 6px;font-size:16px}
+  .sig .L h4{color:var(--green)} .sig .S h4{color:var(--red)}
+  .sig ul{margin:0;padding-left:18px}
+  .warn{background:#2a1f0b;border-left:5px solid var(--orange);padding:10px 14px;margin:12px 0}
+  .warn::before{content:'⚠ 함정 — 이것만은 조심';display:block;color:var(--orange);font-weight:bold;font-size:14px}
+  .ex{background:#111a2e;border:1px solid #1f3a5f;padding:10px 14px;margin:12px 0}
+  .ex::before{content:'🔢 숫자 예시';display:block;color:var(--blue);font-weight:bold;font-size:14px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#1c2540;color:#fde68a}
+  .g{color:var(--green);font-weight:bold}.r{color:var(--red);font-weight:bold}.y{color:var(--yellow);font-weight:bold}.d{color:var(--dim)}
+  .tag{display:inline-block;font-size:12px;padding:1px 7px;border:1px solid var(--line);color:var(--dim);margin-left:6px;vertical-align:middle}
+  .top{position:fixed;right:16px;bottom:16px;background:var(--yellow);color:#0b1020;padding:8px 12px;font-weight:bold;text-decoration:none}
+  svg text{font-family:'Malgun Gothic',sans-serif}
+  @media (max-width:640px){.toc{columns:1}.sig{grid-template-columns:1fr}}
+  .embed .back,.embed .top{display:none}
+  .embed .wrap{padding-top:8px}
+</style>
+<script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+<div class="wrap">
+<p class="back"><a href="/">← 트레이딩 플로어로</a></p>
+<h1>📘 지표 매뉴얼 — 완전 초보용</h1>
+<p class="lead">PIXEL TRADING FLOOR의 AI 직원들이 실제로 보는 지표를 하나씩, 그림과 비유로 설명합니다. 처음부터 순서대로 읽으면 앞에서 배운 내용이 뒤에서 이어집니다.</p>
+
+<div class="toc">
+  <a href="#basic">0. 시작 전에 — 롱·숏·봉·레버리지</a>
+  <a href="#ma">1. 이동평균선 (EMA)</a>
+  <a href="#rsi">2. RSI</a>
+  <a href="#stoch">3. 스토캐스틱</a>
+  <a href="#macd">4. MACD</a>
+  <a href="#bb">5. 볼린저 밴드</a>
+  <a href="#atr">6. ATR · 변동성</a>
+  <a href="#vol">7. 거래량</a>
+  <a href="#sr">8. 지지선 · 저항선</a>
+  <a href="#funding">9. 펀딩비</a>
+  <a href="#oi">10. 미결제약정 (OI)</a>
+  <a href="#ls">11. 롱숏 비율</a>
+  <a href="#book">12. 호가창 · 호가 불균형</a>
+  <a href="#fng">13. 공포·탐욕 지수</a>
+  <a href="#all">14. 종합 — 근거 모아서 판단하기</a>
+  <a href="#rr">15. 손익비 · 비중 · 손절</a>
+</div>
+
+<p class="d" style="margin-top:14px">이 문서는 공부용입니다. 지표 숫자는 업계에서 많이 쓰는 <b>관례</b>일 뿐 정답이 아니고, 투자 권유가 아닙니다.</p>
+
+<!-- ============================== 0 ============================== -->
+<h2 id="basic">0. 시작 전에 — 꼭 알아야 할 기초 단어</h2>
+
+<h3>롱(Long)과 숏(Short)</h3>
+<div class="one"><b>롱</b> = "오를 것"에 거는 것 · <b>숏</b> = "내릴 것"에 거는 것</div>
+<p>주식은 보통 사서 오르면 돈을 법니다. 이게 <b>롱</b>입니다. 선물 시장에서는 <b>내려갈 때 돈을 버는 숏</b>도 할 수 있습니다.</p>
+<div class="fig">
+<svg viewBox="0 0 640 200">
+  <rect x="10" y="10" width="300" height="180" fill="#0f2418" stroke="#166534"/>
+  <text x="160" y="36" fill="#22c55e" font-size="18" text-anchor="middle" font-weight="bold">롱 (LONG)</text>
+  <polyline points="40,160 90,140 130,150 180,110 220,120 280,60" fill="none" stroke="#22c55e" stroke-width="3"/>
+  <circle cx="40" cy="160" r="6" fill="#facc15"/><text x="50" y="182" fill="#facc15" font-size="13">여기서 매수</text>
+  <circle cx="280" cy="60" r="6" fill="#facc15"/><text x="232" y="54" fill="#facc15" font-size="13">여기서 팔면 이익 💰</text>
+  <rect x="330" y="10" width="300" height="180" fill="#2a1212" stroke="#7f1d1d"/>
+  <text x="480" y="36" fill="#ef4444" font-size="18" text-anchor="middle" font-weight="bold">숏 (SHORT)</text>
+  <polyline points="360,60 410,80 450,70 500,120 540,110 600,160" fill="none" stroke="#ef4444" stroke-width="3"/>
+  <circle cx="360" cy="60" r="6" fill="#facc15"/><text x="370" y="54" fill="#facc15" font-size="13">여기서 숏 진입</text>
+  <circle cx="600" cy="160" r="6" fill="#facc15"/><text x="470" y="182" fill="#facc15" font-size="13">여기서 정리하면 이익 💰</text>
+</svg>
+<div class="cap">롱은 가격이 오르면, 숏은 가격이 내리면 돈을 법니다. 반대로 가면 손해입니다.</div>
+</div>
+
+<h3>봉(캔들) 읽는 법</h3>
+<p>차트의 막대 하나를 <b>봉</b>(캔들)이라고 합니다. 봉 하나에는 정해진 시간(예: 15분) 동안의 가격 네 개가 들어 있습니다.</p>
+<div class="fig">
+<svg viewBox="0 0 640 240">
+  <!-- 양봉 -->
+  <line x1="150" y1="20" x2="150" y2="220" stroke="#22c55e" stroke-width="3"/>
+  <rect x="125" y="60" width="50" height="110" fill="#22c55e"/>
+  <text x="185" y="25" fill="#e5e7eb" font-size="14">← 고가 (가장 높이 간 가격)</text>
+  <text x="185" y="65" fill="#e5e7eb" font-size="14">← 종가 (끝날 때 가격)</text>
+  <text x="185" y="170" fill="#e5e7eb" font-size="14">← 시가 (시작할 때 가격)</text>
+  <text x="185" y="222" fill="#e5e7eb" font-size="14">← 저가 (가장 낮게 간 가격)</text>
+  <text x="150" y="238" fill="#22c55e" font-size="15" text-anchor="middle" font-weight="bold">양봉 (올랐음)</text>
+  <!-- 음봉 -->
+  <line x1="470" y1="20" x2="470" y2="220" stroke="#ef4444" stroke-width="3"/>
+  <rect x="445" y="60" width="50" height="110" fill="#ef4444"/>
+  <text x="505" y="65" fill="#e5e7eb" font-size="14">← 시가</text>
+  <text x="505" y="170" fill="#e5e7eb" font-size="14">← 종가</text>
+  <text x="505" y="25" fill="#94a3b8" font-size="13">← 윗꼬리</text>
+  <text x="505" y="215" fill="#94a3b8" font-size="13">← 아래꼬리</text>
+  <text x="470" y="238" fill="#ef4444" font-size="15" text-anchor="middle" font-weight="bold">음봉 (내렸음)</text>
+</svg>
+<div class="cap">초록(양봉) = 시작보다 끝이 높음 · 빨강(음봉) = 시작보다 끝이 낮음 · 위아래 가는 선(꼬리) = 잠깐 갔다가 돌아온 가격</div>
+</div>
+<p><b>꼬리의 의미:</b> 아래꼬리가 길면 "내려갔다가 누가 많이 사서 다시 올라왔다"(매수세가 강함), 윗꼬리가 길면 "올라갔다가 누가 많이 팔아서 밀렸다"(매도세가 강함)는 뜻입니다.</p>
+
+<h3>타임프레임 — 몇 분짜리 봉인가</h3>
+<p>"15분봉"은 봉 하나가 15분, "1일봉"은 봉 하나가 하루입니다. 같은 지표라도 봉 크기에 따라 결과가 다릅니다.</p>
+<table>
+<tr><th>이 앱 모드</th><th>보는 봉</th><th>성격</th></tr>
+<tr><td>알고리즘</td><td>1시간 · 4시간 · 1일</td><td>며칠~몇 주 보는 매매</td></tr>
+<tr><td>스캘핑 20x · 공격</td><td>5분 · 15분 · 1시간</td><td>몇 분~몇 시간 짧은 매매</td></tr>
+</table>
+<div class="one">요령: <b>큰 봉으로 방향</b>을 정하고, <b>작은 봉으로 타이밍</b>을 잡습니다. 큰 봉과 작은 봉이 서로 반대면 쉬는 게(관망) 기본입니다.</div>
+
+<h3>레버리지와 청산</h3>
+<p><b>레버리지 20배</b> = 내 돈 10만 원으로 200만 원어치를 거래하는 것. 가격이 1% 움직이면 내 돈은 <b>20%</b> 움직입니다.</p>
+<p><b>청산</b> = 손실이 너무 커져서 거래소가 강제로 포지션을 정리하는 것. 20배에서는 가격이 반대로 <b>약 4.5%</b>만 가도 넣은 돈이 전부 사라집니다.</p>
+<div class="fig">
+<svg viewBox="0 0 640 150">
+  <line x1="40" y1="75" x2="600" y2="75" stroke="#263252" stroke-width="2"/>
+  <circle cx="320" cy="75" r="8" fill="#facc15"/><text x="320" y="55" fill="#facc15" font-size="14" text-anchor="middle">롱 진입 100,000</text>
+  <line x1="200" y1="60" x2="200" y2="90" stroke="#fb923c" stroke-width="3"/><text x="200" y="110" fill="#fb923c" font-size="13" text-anchor="middle">손절 98,500 (−1.5%)</text>
+  <text x="200" y="128" fill="#fb923c" font-size="12" text-anchor="middle">내 돈 −30%로 끝</text>
+  <line x1="90" y1="55" x2="90" y2="95" stroke="#ef4444" stroke-width="4"/><text x="90" y="115" fill="#ef4444" font-size="13" text-anchor="middle">청산 95,500 (−4.5%)</text>
+  <text x="90" y="133" fill="#ef4444" font-size="12" text-anchor="middle">내 돈 −100% 💥</text>
+  <line x1="520" y1="60" x2="520" y2="90" stroke="#22c55e" stroke-width="3"/><text x="520" y="110" fill="#22c55e" font-size="13" text-anchor="middle">목표 103,000 (+3%)</text>
+  <text x="520" y="128" fill="#22c55e" font-size="12" text-anchor="middle">내 돈 +60%</text>
+</svg>
+<div class="cap">20배 롱의 예. 손절은 반드시 청산선보다 <b>먼저</b>(진입가에 더 가깝게) 걸려 있어야 합니다.</div>
+</div>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="ma">1. 이동평균선 (EMA 20 · 50 · 200)<span class="tag">추세 = 큰 방향</span></h2>
+<div class="one">최근 가격들의 <b>평균</b>을 이어 그린 선. 들쭉날쭉한 가격을 부드럽게 만들어 <b>지금 큰 방향이 위인지 아래인지</b> 보여줍니다.</div>
+<div class="like">강아지 산책을 생각해 보세요. 강아지(가격)는 이리저리 뛰어다니지만, 주인(평균선)은 천천히 한 방향으로 걸어갑니다. <b>주인이 어디로 가는지</b>를 보면 큰 방향을 알 수 있습니다.</div>
+<ul>
+<li><b>EMA20</b> — 최근 20개 봉의 평균. 빠르게 따라옴 (단기 방향)</li>
+<li><b>EMA50</b> — 최근 50개 봉의 평균. 조금 느림 (중기 방향)</li>
+<li><b>EMA200</b> — 최근 200개 봉의 평균. 아주 느림 (큰 흐름의 기준선)</li>
+<li>EMA는 "지수 이동평균"으로, 최근 가격에 점수를 더 줘서 단순 평균보다 빨리 반응합니다.</li>
+</ul>
+<div class="fig">
+<svg viewBox="0 0 640 250">
+  <text x="160" y="20" fill="#22c55e" font-size="16" text-anchor="middle" font-weight="bold">상승 정배열 → 롱 우위</text>
+  <polyline points="20,200 45,185 70,195 95,165 120,175 145,140 170,150 195,115 220,125 245,90 270,98 295,60" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <polyline points="20,208 70,196 120,178 170,156 220,130 270,104 295,90" fill="none" stroke="#facc15" stroke-width="2.5"/>
+  <polyline points="20,220 95,205 170,182 245,150 295,128" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text x="300" y="62" fill="#e5e7eb" font-size="12">가격</text><text x="300" y="92" fill="#facc15" font-size="12">EMA20</text><text x="300" y="130" fill="#7dd3fc" font-size="12">EMA50</text>
+  <text x="160" y="240" fill="#94a3b8" font-size="12" text-anchor="middle">위에서부터: 가격 → EMA20 → EMA50</text>
+  <line x1="320" y1="10" x2="320" y2="245" stroke="#263252"/>
+  <text x="480" y="20" fill="#ef4444" font-size="16" text-anchor="middle" font-weight="bold">하락 역배열 → 숏 우위</text>
+  <polyline points="340,60 365,75 390,65 415,95 440,85 465,120 490,110 515,145 540,135 565,170 590,162 615,200" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <polyline points="340,52 390,64 440,82 490,104 540,130 590,156 615,170" fill="none" stroke="#facc15" stroke-width="2.5"/>
+  <polyline points="340,40 415,55 490,78 565,110 615,132" fill="none" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text x="480" y="240" fill="#94a3b8" font-size="12" text-anchor="middle">위에서부터: EMA50 → EMA20 → 가격</text>
+</svg>
+<div class="cap">흰색 = 가격, 노랑 = EMA20, 파랑 = EMA50. 줄 서 있는 순서를 보면 방향이 보입니다.</div>
+</div>
+<h3>이 앱이 추세를 판정하는 규칙</h3>
+<table>
+<tr><th>표시</th><th>조건</th><th>뜻</th></tr>
+<tr><td class="g">상승 정배열</td><td>가격 &gt; EMA20 &gt; EMA50</td><td>오르는 흐름. 롱이 유리</td></tr>
+<tr><td class="r">하락 역배열</td><td>가격 &lt; EMA20 &lt; EMA50</td><td>내리는 흐름. 숏이 유리</td></tr>
+<tr><td>혼조</td><td>둘 다 아님</td><td>방향이 애매함. 조심</td></tr>
+</table>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li>상승 정배열</li><li>가격이 EMA20 근처까지 <b>살짝 내려왔다가</b>(눌림) 다시 오를 때</li><li>가격이 EMA200 위 = 큰 흐름도 상승</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li>하락 역배열</li><li>가격이 EMA20 근처까지 <b>살짝 올라왔다가</b>(반등) 다시 내릴 때</li><li>가격이 EMA200 아래 = 큰 흐름도 하락</li></ul></div>
+</div>
+<div class="warn">옆으로 왔다 갔다 하는 장(횡보장)에서는 가격이 평균선 위아래를 계속 넘나들어서 신호가 자꾸 바뀝니다. 선들이 서로 엉켜 있으면 이동평균선은 잠시 믿지 마세요.</div>
+
+<!-- ============================== 2 ============================== -->
+<h2 id="rsi">2. RSI (상대강도지수)<span class="tag">힘의 세기 · 과열 체크</span></h2>
+<div class="one">최근 14개 봉 동안 <b>사는 힘과 파는 힘 중 누가 더 셌는지</b>를 0~100 점수로 나타낸 것. 50이 무승부입니다.</div>
+<div class="like">줄다리기입니다. 사는 팀이 계속 이기면 점수가 100 쪽으로, 파는 팀이 계속 이기면 0 쪽으로 갑니다. 한쪽이 너무 오래 이기면(70 이상, 30 이하) 그 팀이 지쳐서 곧 쉬어갈 가능성이 커집니다.</div>
+<div class="ex">최근 14개 봉 중 오른 봉들의 평균 상승폭이 200원, 내린 봉들의 평균 하락폭이 100원이면 → 오르는 힘이 2배 → RSI ≈ <b>67</b>. 14개 봉이 전부 올랐다면 RSI = <b>100</b>입니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 110">
+  <rect x="20" y="30" width="180" height="34" fill="#166534"/>
+  <rect x="200" y="30" width="120" height="34" fill="#3b1f24"/>
+  <rect x="320" y="30" width="120" height="34" fill="#1c3a28"/>
+  <rect x="440" y="30" width="180" height="34" fill="#7f1d1d"/>
+  <text x="20" y="22" fill="#94a3b8" font-size="13">0</text><text x="200" y="22" fill="#94a3b8" font-size="13" text-anchor="middle">30</text><text x="320" y="22" fill="#94a3b8" font-size="13" text-anchor="middle">50</text><text x="440" y="22" fill="#94a3b8" font-size="13" text-anchor="middle">70</text><text x="620" y="22" fill="#94a3b8" font-size="13" text-anchor="end">100</text>
+  <text x="110" y="52" fill="#fff" font-size="14" text-anchor="middle" font-weight="bold">과매도 (너무 팔림)</text>
+  <text x="260" y="52" fill="#fca5a5" font-size="13" text-anchor="middle">파는 힘 우세</text>
+  <text x="380" y="52" fill="#86efac" font-size="13" text-anchor="middle">사는 힘 우세</text>
+  <text x="530" y="52" fill="#fff" font-size="14" text-anchor="middle" font-weight="bold">과매수 (너무 사짐)</text>
+  <text x="110" y="90" fill="#22c55e" font-size="13" text-anchor="middle">→ 반등(롱) 후보</text>
+  <text x="530" y="90" fill="#ef4444" font-size="13" text-anchor="middle">→ 하락(숏) 후보</text>
+</svg>
+<div class="cap">RSI 점수판. 양 끝(30 이하, 70 이상)이 "한쪽으로 너무 쏠렸다"는 구간입니다.</div>
+</div>
+<div class="fig">
+<svg viewBox="0 0 640 260">
+  <text x="10" y="18" fill="#94a3b8" font-size="12">가격</text>
+  <polyline points="20,90 60,70 100,40 140,55 180,85 220,110 260,120 300,100 340,80 380,60 420,45 460,70 500,95 540,80 580,60 620,50" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <text x="10" y="148" fill="#94a3b8" font-size="12">RSI</text>
+  <rect x="20" y="150" width="600" height="100" fill="#0e1220" stroke="#263252"/>
+  <line x1="20" y1="180" x2="620" y2="180" stroke="#ef4444" stroke-dasharray="5 4"/><text x="624" y="184" fill="#ef4444" font-size="11">70</text>
+  <line x1="20" y1="200" x2="620" y2="200" stroke="#475569" stroke-dasharray="2 4"/><text x="624" y="204" fill="#94a3b8" font-size="11">50</text>
+  <line x1="20" y1="220" x2="620" y2="220" stroke="#22c55e" stroke-dasharray="5 4"/><text x="624" y="224" fill="#22c55e" font-size="11">30</text>
+  <polyline points="20,195 60,183 100,172 140,184 180,206 220,224 260,228 300,212 340,198 380,186 420,178 460,193 500,208 540,198 580,188 620,184" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+  <circle cx="100" cy="172" r="6" fill="none" stroke="#ef4444" stroke-width="2"/><text x="100" y="164" fill="#ef4444" font-size="12" text-anchor="middle">70 돌파 → 과열</text>
+  <circle cx="260" cy="228" r="6" fill="none" stroke="#22c55e" stroke-width="2"/><text x="260" y="246" fill="#22c55e" font-size="12" text-anchor="middle">30 아래 → 바닥 근처</text>
+  <circle cx="340" cy="198" r="6" fill="none" stroke="#facc15" stroke-width="2"/><text x="350" y="214" fill="#facc15" font-size="12">50 돌파 → 힘 전환</text>
+</svg>
+<div class="cap">위는 가격, 아래 보라색 선이 RSI. RSI가 70을 넘은 뒤 가격이 꺾이고, 30 아래로 간 뒤 가격이 반등했습니다.</div>
+</div>
+<h3>더 똑똑하게 쓰는 법 — 다이버전스 (어긋남)</h3>
+<p>가격과 RSI가 <b>서로 다른 말을 할 때</b>가 중요한 경고입니다.</p>
+<div class="fig">
+<svg viewBox="0 0 640 220">
+  <text x="160" y="18" fill="#ef4444" font-size="15" text-anchor="middle" font-weight="bold">하락 다이버전스 (숏 경고)</text>
+  <polyline points="20,110 70,60 110,90 170,45 210,80 260,30 300,70" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <line x1="70" y1="60" x2="260" y2="30" stroke="#facc15" stroke-dasharray="5 4"/><text x="170" y="34" fill="#facc15" font-size="12" text-anchor="middle">가격 고점 ↗ 높아짐</text>
+  <polyline points="20,190 70,140 110,170 170,152 210,180 260,165 300,195" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+  <line x1="70" y1="140" x2="260" y2="165" stroke="#ef4444" stroke-dasharray="5 4"/><text x="170" y="135" fill="#ef4444" font-size="12" text-anchor="middle">RSI 고점 ↘ 낮아짐</text>
+  <line x1="320" y1="10" x2="320" y2="215" stroke="#263252"/>
+  <text x="480" y="18" fill="#22c55e" font-size="15" text-anchor="middle" font-weight="bold">상승 다이버전스 (롱 경고)</text>
+  <polyline points="340,40 390,95 430,65 490,110 530,75 580,125 620,85" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <line x1="390" y1="95" x2="580" y2="125" stroke="#facc15" stroke-dasharray="5 4"/><text x="485" y="140" fill="#facc15" font-size="12" text-anchor="middle">가격 저점 ↘ 낮아짐</text>
+  <polyline points="340,150 390,205 430,175 490,195 530,170 580,185 620,160" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+  <line x1="390" y1="205" x2="580" y2="185" stroke="#22c55e" stroke-dasharray="5 4"/><text x="485" y="215" fill="#22c55e" font-size="12" text-anchor="middle">RSI 저점 ↗ 높아짐</text>
+</svg>
+<div class="cap">흰색 = 가격, 보라색 = RSI. 가격은 더 올라가는데 힘(RSI)은 약해지고 있다 → 곧 꺾일 수 있다는 뜻입니다.</div>
+</div>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li>RSI가 30 아래에 있다가 <b>다시 30 위로</b> 올라올 때</li><li>RSI가 50을 아래→위로 넘을 때</li><li>상승 추세에서 RSI가 40~50까지 내려왔다가 다시 오를 때 (눌림 매수)</li><li>상승 다이버전스</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li>RSI가 70 위에 있다가 <b>다시 70 아래로</b> 내려올 때</li><li>RSI가 50을 위→아래로 깰 때</li><li>하락 추세에서 RSI가 50~60까지 올라왔다가 다시 꺾일 때</li><li>하락 다이버전스</li></ul></div>
+</div>
+<div class="warn">아주 강하게 오르는 장에서는 RSI가 70 위에 며칠씩 머뭅니다. "70 넘었으니 숏!"은 초보가 가장 많이 잃는 방법입니다. 70 이상은 "숏 하라"가 아니라 <b>"지금 롱으로 쫓아 들어가지 마라"</b>로 읽는 게 안전합니다.</div>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="stoch">3. 스토캐스틱 (14, 3, 3)<span class="tag">단타 타이밍</span></h2>
+<div class="one">최근 14개 봉의 <b>최고가~최저가 사이에서, 지금 가격이 몇 층에 있는지</b>를 0~100으로 나타낸 것.</div>
+<div class="like">14층짜리 건물을 떠올려 보세요. 최근 최고가가 옥상(100), 최저가가 1층(0)입니다. 지금 가격이 몇 층에 있는지 보는 겁니다. 옥상 근처면 "많이 올라왔다", 1층 근처면 "많이 내려왔다"입니다.</div>
+<div class="ex">최근 14봉 최고가 110, 최저가 100, 지금 108 → (108−100) ÷ (110−100) × 100 = <b>80</b> → 옥상 근처</div>
+<div class="fig">
+<svg viewBox="0 0 640 240">
+  <rect x="30" y="20" width="120" height="200" fill="#111a2e" stroke="#475569"/>
+  <rect x="30" y="20" width="120" height="40" fill="#7f1d1d" opacity=".6"/><rect x="30" y="180" width="120" height="40" fill="#166534" opacity=".6"/>
+  <text x="160" y="25" fill="#94a3b8" font-size="12">최고가 = 100</text><text x="160" y="64" fill="#ef4444" font-size="12">80</text><text x="160" y="184" fill="#22c55e" font-size="12">20</text><text x="160" y="222" fill="#94a3b8" font-size="12">최저가 = 0</text>
+  <circle cx="90" cy="52" r="9" fill="#facc15"/><text x="90" y="110" fill="#facc15" font-size="13" text-anchor="middle">지금 가격</text><text x="90" y="128" fill="#facc15" font-size="13" text-anchor="middle">= 84층</text>
+  <text x="330" y="20" fill="#94a3b8" font-size="13">%K(빠른 선)와 %D(느린 선)의 교차</text>
+  <rect x="270" y="30" width="350" height="190" fill="#0e1220" stroke="#263252"/>
+  <rect x="270" y="30" width="350" height="38" fill="#7f1d1d" opacity=".35"/><rect x="270" y="182" width="350" height="38" fill="#166534" opacity=".35"/>
+  <polyline points="280,120 310,160 340,195 370,205 400,185 430,140 460,90 490,55 520,45 550,70 580,110 610,140" fill="none" stroke="#facc15" stroke-width="2.5"/>
+  <polyline points="280,110 310,140 340,175 370,195 400,198 430,170 460,125 490,85 520,58 550,55 580,85 610,120" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+  <circle cx="392" cy="194" r="9" fill="none" stroke="#22c55e" stroke-width="2.5"/><text x="392" y="232" fill="#22c55e" font-size="12" text-anchor="middle">20 아래 골든크로스 → 롱</text>
+  <circle cx="545" cy="62" r="9" fill="none" stroke="#ef4444" stroke-width="2.5"/><text x="545" y="26" fill="#ef4444" font-size="12" text-anchor="middle">80 위 데드크로스 → 숏</text>
+  <text x="615" y="150" fill="#facc15" font-size="11" text-anchor="end">%K</text><text x="615" y="132" fill="#f472b6" font-size="11" text-anchor="end">%D</text>
+</svg>
+<div class="cap">노랑 = %K(빠른 선), 분홍 = %D(%K를 한 번 더 평균 낸 느린 선). 빠른 선이 느린 선을 뚫는 순간이 신호입니다.</div>
+</div>
+<ul>
+<li><b>골든크로스</b> = 빠른 선(%K)이 느린 선(%D)을 <b>아래에서 위로</b> 뚫음 → 오르기 시작</li>
+<li><b>데드크로스</b> = 빠른 선이 느린 선을 <b>위에서 아래로</b> 뚫음 → 내리기 시작</li>
+<li>이 앱은 교차가 <b>방금 막</b> 일어났을 때만 "골든크로스/데드크로스"라고 표시합니다.</li>
+</ul>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li><b>20 아래</b>에서 골든크로스 (가장 강함)</li><li>큰 봉이 상승 추세일 때만 채택</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li><b>80 위</b>에서 데드크로스 (가장 강함)</li><li>큰 봉이 하락 추세일 때만 채택</li></ul></div>
+</div>
+<div class="warn">반응이 아주 빨라서 가짜 신호가 많습니다. 50 근처에서 나는 교차는 거의 의미가 없고, <b>큰 흐름과 같은 방향의 신호만</b> 골라 쓰세요.</div>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="macd">4. MACD<span class="tag">방향 + 가속도</span></h2>
+<div class="one">빠른 평균선(EMA12)과 느린 평균선(EMA26)이 <b>얼마나 벌어졌는지</b>를 보는 지표. 상승·하락에 <b>힘이 붙는 중인지, 빠지는 중인지</b> 알려줍니다.</div>
+<div class="like">자동차 계기판입니다. 히스토그램(막대)이 0 위면 앞으로 가는 중, 아래면 후진 중. 막대가 <b>점점 길어지면 가속 페달</b>, <b>점점 짧아지면 브레이크</b>를 밟는 중입니다.</div>
+<ul>
+<li><b>MACD선</b> = EMA12 − EMA26 (빠른 평균 − 느린 평균)</li>
+<li><b>시그널선</b> = MACD선의 9개 평균 (MACD를 부드럽게 한 것)</li>
+<li><b>히스토그램(막대)</b> = MACD선 − 시그널선 ← 이 앱이 주로 보는 값</li>
+</ul>
+<div class="fig">
+<svg viewBox="0 0 640 230">
+  <line x1="20" y1="115" x2="620" y2="115" stroke="#94a3b8"/><text x="624" y="119" fill="#94a3b8" font-size="12">0</text>
+  <g fill="#ef4444">
+    <rect x="30" y="115" width="22" height="70"/><rect x="58" y="115" width="22" height="85"/><rect x="86" y="115" width="22" height="78" opacity=".7"/><rect x="114" y="115" width="22" height="58" opacity=".6"/><rect x="142" y="115" width="22" height="36" opacity=".5"/><rect x="170" y="115" width="22" height="14" opacity=".45"/>
+  </g>
+  <g fill="#22c55e">
+    <rect x="198" y="100" width="22" height="15" opacity=".6"/><rect x="226" y="80" width="22" height="35"/><rect x="254" y="58" width="22" height="57"/><rect x="282" y="38" width="22" height="77"/><rect x="310" y="28" width="22" height="87"/><rect x="338" y="36" width="22" height="79" opacity=".7"/><rect x="366" y="52" width="22" height="63" opacity=".6"/><rect x="394" y="72" width="22" height="43" opacity=".5"/><rect x="422" y="92" width="22" height="23" opacity=".45"/>
+  </g>
+  <g fill="#ef4444"><rect x="450" y="115" width="22" height="18" opacity=".6"/><rect x="478" y="115" width="22" height="40"/><rect x="506" y="115" width="22" height="60"/></g>
+  <text x="70" y="220" fill="#ef4444" font-size="12" text-anchor="middle">하락 · 확대</text>
+  <text x="150" y="170" fill="#fca5a5" font-size="12" text-anchor="middle">하락 · 축소</text>
+  <text x="209" y="92" fill="#22c55e" font-size="12" text-anchor="middle">0 위로 전환!</text>
+  <text x="280" y="22" fill="#22c55e" font-size="12" text-anchor="middle">상승 · 확대</text>
+  <text x="410" y="62" fill="#86efac" font-size="12" text-anchor="middle">상승 · 축소</text>
+  <text x="500" y="200" fill="#ef4444" font-size="12" text-anchor="middle">0 아래로 전환!</text>
+</svg>
+<div class="cap">MACD 히스토그램. 막대가 0선을 넘는 순간이 방향 전환, 막대 길이 변화가 힘의 변화입니다.</div>
+</div>
+<table>
+<tr><th>막대 모양</th><th>뜻</th><th>판단</th></tr>
+<tr><td>0 위 + 점점 길어짐 (확대)</td><td>상승에 힘이 붙는 중</td><td class="g">롱 유리</td></tr>
+<tr><td>0 위 + 점점 짧아짐 (축소)</td><td>오르긴 하는데 힘이 빠짐</td><td class="y">새 롱 조심</td></tr>
+<tr><td>0 아래 + 점점 길어짐 (확대)</td><td>하락에 힘이 붙는 중</td><td class="r">숏 유리</td></tr>
+<tr><td>0 아래 + 점점 짧아짐 (축소)</td><td>내리긴 하는데 힘이 빠짐</td><td class="y">새 숏 조심</td></tr>
+</table>
+<div class="warn">평균으로 만든 지표라 <b>늦게</b> 반응합니다. 급등·급락이 끝난 뒤에야 신호가 뜨는 일이 많아요. "지금 들어가!" 신호보다는 <b>방향 확인용</b>으로 쓰세요.</div>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="bb">5. 볼린저 밴드 (20, 2)<span class="tag">가격의 정상 범위</span></h2>
+<div class="one">20봉 평균선 위아래에 <b>"보통 이 안에서 논다"</b>는 띠를 그린 것. 가격의 약 95%가 이 띠 안에 있습니다.</div>
+<div class="like">고무줄입니다. 가격이 띠 밖으로 크게 튀어나가면 고무줄처럼 다시 안으로 당겨지는 경우가 많습니다. 그런데 아주 힘이 센 추세는 고무줄을 늘린 채로 계속 끌고 가기도 합니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 250">
+  <path d="M20,60 C100,55 160,90 220,105 S300,112 340,108 C400,100 460,40 620,20" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+  <path d="M20,180 C100,185 160,150 220,135 S300,128 340,132 C400,140 460,170 620,175" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+  <path d="M20,120 C120,120 220,120 340,120 C420,118 500,105 620,98" fill="none" stroke="#facc15" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <polyline points="20,140 50,80 80,170 110,95 140,160 170,110 200,140 230,115 260,128 290,118 320,124 350,112 380,90 410,70 440,60 470,50 500,62 530,45 560,40 590,48 620,36" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <text x="25" y="52" fill="#7dd3fc" font-size="12">상단 밴드</text><text x="25" y="198" fill="#7dd3fc" font-size="12">하단 밴드</text><text x="400" y="136" fill="#facc15" font-size="12">가운데 = 20봉 평균</text>
+  <rect x="230" y="96" width="120" height="48" fill="none" stroke="#a78bfa" stroke-dasharray="4 3"/><text x="290" y="160" fill="#a78bfa" font-size="13" text-anchor="middle">스퀴즈 (띠가 좁아짐)</text><text x="290" y="178" fill="#a78bfa" font-size="12" text-anchor="middle">= 곧 큰 움직임 예고</text>
+  <text x="520" y="230" fill="#22c55e" font-size="13" text-anchor="middle">위로 터짐 → 상단 타고 오름 (밴드 워킹)</text>
+  <circle cx="80" cy="170" r="7" fill="none" stroke="#22c55e" stroke-width="2"/><text x="80" y="215" fill="#22c55e" font-size="12" text-anchor="middle">하단 닿고 반등</text>
+  <circle cx="50" cy="80" r="7" fill="none" stroke="#ef4444" stroke-width="2"/>
+</svg>
+<div class="cap">왼쪽: 띠 안에서 위아래로 튕기는 장(횡보). 가운데: 띠가 좁아짐(스퀴즈). 오른쪽: 위로 터지며 상단을 타고 감.</div>
+</div>
+<h3>%B — 띠 안에서 몇 % 위치인가</h3>
+<table>
+<tr><th>%B</th><th>위치</th><th>옆으로 기는 장일 때</th><th>강한 추세장일 때</th></tr>
+<tr><td>1 이상</td><td>상단 밴드 밖</td><td class="r">과열 → 숏 후보</td><td class="g">아주 강한 상승</td></tr>
+<tr><td>0.5 ~ 1</td><td>가운데~상단</td><td colspan="2">상승 쪽</td></tr>
+<tr><td>0 ~ 0.5</td><td>하단~가운데</td><td colspan="2">하락 쪽</td></tr>
+<tr><td>0 이하</td><td>하단 밴드 밖</td><td class="g">과매도 → 롱 후보</td><td class="r">아주 강한 하락</td></tr>
+</table>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li>횡보장에서 하단 밴드에 닿고 반등</li><li>스퀴즈 뒤 <b>거래량과 함께</b> 상단을 뚫고 나감</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li>횡보장에서 상단 밴드에 닿고 밀림</li><li>스퀴즈 뒤 거래량과 함께 하단을 뚫고 내려감</li></ul></div>
+</div>
+<div class="warn">강한 추세에서는 가격이 밴드 끝을 <b>타고</b> 계속 갑니다(밴드 워킹). 이때 "상단 닿았으니 숏"은 위험합니다. 먼저 이동평균선으로 추세장인지 횡보장인지 확인하세요.</div>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="atr">6. ATR · 변동성<span class="tag">방향 ✕ · 손절 거리 ○</span></h2>
+<div class="one">봉 하나가 <b>평균적으로 얼마나 크게 움직이는지</b>. 오를지 내릴지는 알려주지 않고, <b>얼마나 출렁이는지</b>만 알려줍니다.</div>
+<div class="like">바다의 파도 높이입니다. 파도가 1m인 날 배를 50cm 높이에 묶어두면(손절을 너무 가깝게 두면) 평범한 파도에도 물에 잠깁니다. 파도가 높은 날에는 더 여유 있게 묶거나, 아예 작은 배(적은 금액)로 나가야 합니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 190">
+  <text x="160" y="20" fill="#7dd3fc" font-size="15" text-anchor="middle">잔잔한 장 (ATR 작음)</text>
+  <g stroke-width="2">
+  <line x1="40" y1="85" x2="40" y2="115" stroke="#22c55e"/><rect x="33" y="92" width="14" height="14" fill="#22c55e"/>
+  <line x1="75" y1="82" x2="75" y2="112" stroke="#ef4444"/><rect x="68" y="88" width="14" height="16" fill="#ef4444"/>
+  <line x1="110" y1="86" x2="110" y2="114" stroke="#22c55e"/><rect x="103" y="92" width="14" height="12" fill="#22c55e"/>
+  <line x1="145" y1="80" x2="145" y2="108" stroke="#22c55e"/><rect x="138" y="86" width="14" height="14" fill="#22c55e"/>
+  <line x1="180" y1="84" x2="180" y2="112" stroke="#ef4444"/><rect x="173" y="88" width="14" height="16" fill="#ef4444"/>
+  <line x1="215" y1="82" x2="215" y2="110" stroke="#22c55e"/><rect x="208" y="88" width="14" height="12" fill="#22c55e"/>
+  <line x1="250" y1="80" x2="250" y2="106" stroke="#22c55e"/><rect x="243" y="84" width="14" height="14" fill="#22c55e"/>
+  </g>
+  <text x="160" y="160" fill="#94a3b8" font-size="13" text-anchor="middle">봉 하나 평균 움직임 0.3%</text>
+  <line x1="320" y1="10" x2="320" y2="180" stroke="#263252"/>
+  <text x="480" y="20" fill="#fb923c" font-size="15" text-anchor="middle">출렁이는 장 (ATR 큼)</text>
+  <g stroke-width="2">
+  <line x1="360" y1="40" x2="360" y2="150" stroke="#22c55e"/><rect x="353" y="60" width="14" height="60" fill="#22c55e"/>
+  <line x1="395" y1="30" x2="395" y2="140" stroke="#ef4444"/><rect x="388" y="50" width="14" height="70" fill="#ef4444"/>
+  <line x1="430" y1="50" x2="430" y2="165" stroke="#ef4444"/><rect x="423" y="70" width="14" height="75" fill="#ef4444"/>
+  <line x1="465" y1="45" x2="465" y2="155" stroke="#22c55e"/><rect x="458" y="65" width="14" height="70" fill="#22c55e"/>
+  <line x1="500" y1="35" x2="500" y2="135" stroke="#22c55e"/><rect x="493" y="45" width="14" height="70" fill="#22c55e"/>
+  <line x1="535" y1="40" x2="535" y2="150" stroke="#ef4444"/><rect x="528" y="55" width="14" height="75" fill="#ef4444"/>
+  <line x1="570" y1="30" x2="570" y2="140" stroke="#22c55e"/><rect x="563" y="45" width="14" height="75" fill="#22c55e"/>
+  </g>
+  <text x="480" y="178" fill="#94a3b8" font-size="13" text-anchor="middle">봉 하나 평균 움직임 1.5%</text>
+</svg>
+<div class="cap">같은 시간 동안 봉 길이(위아래 폭)가 길수록 ATR이 큽니다.</div>
+</div>
+<div class="ex">비트코인 가격 100,000달러, 15분봉 ATR이 500달러 → <b>ATR% = 0.5%</b>. 15분마다 평균 0.5%씩은 흔들린다는 뜻입니다. 그러니 손절을 0.2%에 두면 그냥 흔들림에 걸려버립니다.</div>
+<h3>이 앱에서 ATR을 쓰는 곳</h3>
+<ul>
+<li><b>손절 거리:</b> 스캘퍼 BLITZ는 손절을 <b>15분봉 ATR의 1~1.5배 이상</b> 떨어진 곳에 두도록 정해져 있습니다.</li>
+<li><b>청산 체크:</b> 리스크 담당 GUARD는 그 손절이 20배 청산선(약 4.5%)보다 먼저 걸리는지 확인합니다.</li>
+<li><b>변동성(30봉 σ%)</b>은 최근 30봉의 흔들림 크기입니다. 평소보다 크면 금액이나 레버리지를 줄입니다.</li>
+</ul>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="vol">7. 거래량 · 거래량 배수<span class="tag">신호가 진짜인지 확인</span></h2>
+<div class="one">그 봉 동안 <b>얼마나 많이 사고팔았는지</b>. 이 앱은 "마지막 봉 거래량 ÷ 최근 20봉 평균"을 <b>거래량 배수</b>로 보여줍니다.</div>
+<div class="like">가게 앞 줄입니다. 가격이 올랐는데 줄 선 사람이 2명이면 우연일 수 있지만, 200명이 줄을 섰다면 진짜 인기입니다. <b>거래량이 많아야 가격 움직임을 믿을 수 있습니다.</b></div>
+<div class="fig">
+<svg viewBox="0 0 640 230">
+  <line x1="20" y1="70" x2="620" y2="70" stroke="#ef4444" stroke-dasharray="6 4"/><text x="24" y="62" fill="#ef4444" font-size="12">저항선</text>
+  <polyline points="20,120 60,100 100,115 140,85 180,105 220,78 260,98 300,82 340,100 380,90 420,74 460,40 500,30 540,38 580,22 620,25" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <g fill="#475569">
+  <rect x="25" y="190" width="20" height="25"/><rect x="65" y="185" width="20" height="30"/><rect x="105" y="192" width="20" height="23"/><rect x="145" y="183" width="20" height="32"/><rect x="185" y="190" width="20" height="25"/><rect x="225" y="186" width="20" height="29"/><rect x="265" y="192" width="20" height="23"/><rect x="305" y="188" width="20" height="27"/><rect x="345" y="191" width="20" height="24"/><rect x="385" y="187" width="20" height="28"/><rect x="425" y="184" width="20" height="31"/>
+  <rect x="505" y="175" width="20" height="40"/><rect x="545" y="180" width="20" height="35"/><rect x="585" y="178" width="20" height="37"/>
+  </g>
+  <rect x="465" y="135" width="20" height="80" fill="#facc15"/>
+  <text x="475" y="128" fill="#facc15" font-size="13" text-anchor="middle">평소의 3배!</text>
+  <text x="540" y="56" fill="#22c55e" font-size="13" text-anchor="middle">돌파 + 거래량 = 믿을 만함</text>
+  <text x="300" y="228" fill="#94a3b8" font-size="12" text-anchor="middle">아래 막대 = 거래량</text>
+</svg>
+<div class="cap">저항선을 뚫는 순간 거래량이 평소보다 크게 터졌습니다. 진짜 돌파일 가능성이 높습니다.</div>
+</div>
+<table>
+<tr><th>거래량 배수</th><th>뜻</th></tr>
+<tr><td class="y">1.5배 이상</td><td>큰돈이 움직임 → 돌파·이탈을 <b>믿을 만함</b></td></tr>
+<tr><td>0.7 ~ 1.5배</td><td>평범</td></tr>
+<tr><td class="d">0.7배 미만</td><td>관심 없음 → 돌파해도 <b>가짜(속임수)일 가능성</b></td></tr>
+</table>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li>오르는 봉(양봉)에서 거래량 1.5배 이상</li><li>저항선 돌파 + 거래량 증가</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li>내리는 봉(음봉)에서 거래량 1.5배 이상</li><li>지지선 이탈 + 거래량 증가</li></ul></div>
+</div>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="sr">8. 지지선 · 저항선 · 20봉 고저<span class="tag">어디서 멈추나</span></h2>
+<div class="one"><b>지지선</b> = 내려가다가 여러 번 멈췄던 바닥 · <b>저항선</b> = 올라가다가 여러 번 막혔던 천장</div>
+<div class="like">방의 바닥과 천장입니다. 공(가격)을 던지면 바닥에 튕기고 천장에 부딪힙니다. 그런데 아주 세게 던지면 천장을 뚫고 위층으로 올라가고, 그때부터는 <b>뚫린 천장이 위층의 바닥</b>이 됩니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 250">
+  <line x1="20" y1="80" x2="620" y2="80" stroke="#ef4444" stroke-width="2" stroke-dasharray="7 4"/>
+  <line x1="20" y1="180" x2="400" y2="180" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="24" y="72" fill="#ef4444" font-size="13">저항선 (천장)</text><text x="24" y="198" fill="#22c55e" font-size="13">지지선 (바닥)</text>
+  <polyline points="40,170 80,90 120,175 160,85 200,178 240,92 280,170 320,88 360,140 390,82 420,40 450,70 480,84 510,55 550,30 600,20" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+  <circle cx="120" cy="175" r="6" fill="none" stroke="#22c55e" stroke-width="2"/><circle cx="200" cy="178" r="6" fill="none" stroke="#22c55e" stroke-width="2"/><circle cx="280" cy="170" r="6" fill="none" stroke="#22c55e" stroke-width="2"/>
+  <circle cx="80" cy="90" r="6" fill="none" stroke="#ef4444" stroke-width="2"/><circle cx="160" cy="85" r="6" fill="none" stroke="#ef4444" stroke-width="2"/><circle cx="240" cy="92" r="6" fill="none" stroke="#ef4444" stroke-width="2"/><circle cx="320" cy="88" r="6" fill="none" stroke="#ef4444" stroke-width="2"/>
+  <text x="200" y="225" fill="#94a3b8" font-size="12" text-anchor="middle">동그라미 = 터치. 많이 닿을수록 강한 선</text>
+  <circle cx="480" cy="84" r="8" fill="none" stroke="#facc15" stroke-width="2.5"/>
+  <text x="500" y="112" fill="#facc15" font-size="13">① 천장 돌파</text><text x="500" y="130" fill="#facc15" font-size="13">② 다시 내려와 확인</text><text x="500" y="148" fill="#facc15" font-size="13">③ 천장이 바닥이 됨 → 롱</text>
+</svg>
+<div class="cap">바닥(초록)에서 세 번 튕기고 천장(빨강)에서 네 번 막히다가, 결국 천장을 뚫고 올라갔습니다.</div>
+</div>
+<p>이 앱은 최근 200봉에서 꼭지점과 바닥점을 모은 뒤, 비슷한 가격끼리 묶어서 <b>현재가 위로 저항 3개, 아래로 지지 3개</b>를 뽑아줍니다. 옆에 붙는 <b>터치 횟수</b>가 많을수록 강한 선입니다. 차트의 점선 두 줄은 <b>최근 20봉의 최고가·최저가</b>(단기 박스의 천장과 바닥)입니다.</p>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li>지지선에서 <b>아래꼬리</b> 달고 반등 → 손절은 지지선 바로 아래</li><li>저항선을 <b>거래량과 함께</b> 돌파</li><li>20봉 최고가 위로 탈출</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li>저항선에서 <b>윗꼬리</b> 달고 밀림 → 손절은 저항선 바로 위</li><li>지지선을 거래량과 함께 이탈 (깨진 바닥은 천장이 됨)</li><li>20봉 최저가 아래로 탈출</li></ul></div>
+</div>
+<div class="warn">지지선과 저항선의 <b>한가운데</b>에서 들어가면, 위로도 아래로도 거리가 애매해서 손익비가 안 나옵니다. 선 근처에서만 움직이세요.</div>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="funding">9. 펀딩비<span class="tag">선물 전용 · 쏠림 체크</span></h2>
+<p class="d">9~12번은 <b>선물(무기한) 시장</b>에만 있는 데이터입니다. 코인, 그리고 바이낸스에 선물이 있는 하이닉스·삼성전자 등에서만 나옵니다.</p>
+<div class="one">선물 시장에서 <b>롱과 숏 중 사람이 많은 쪽이, 적은 쪽에게 8시간마다 내는 이용료</b>.</div>
+<div class="like">시소입니다. 한쪽에 사람이 너무 많이 타면 시소가 기울죠. 거래소는 균형을 맞추려고 <b>많은 쪽이 적은 쪽에게 돈을 주게</b> 합니다. 그래서 펀딩비를 보면 <b>지금 어느 쪽에 사람이 몰렸는지</b> 알 수 있습니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 200">
+  <polygon points="320,160 300,190 340,190" fill="#475569"/>
+  <line x1="90" y1="185" x2="550" y2="135" stroke="#94a3b8" stroke-width="6"/>
+  <g fill="#22c55e"><circle cx="110" cy="160" r="11"/><circle cx="138" cy="158" r="11"/><circle cx="166" cy="155" r="11"/><circle cx="124" cy="138" r="11"/><circle cx="152" cy="136" r="11"/><circle cx="180" cy="133" r="11"/><circle cx="138" cy="116" r="11"/><circle cx="166" cy="114" r="11"/></g>
+  <text x="145" y="98" fill="#22c55e" font-size="16" text-anchor="middle" font-weight="bold">롱 80%</text>
+  <g fill="#ef4444"><circle cx="500" cy="122" r="11"/><circle cx="528" cy="119" r="11"/></g>
+  <text x="515" y="98" fill="#ef4444" font-size="16" text-anchor="middle" font-weight="bold">숏 20%</text>
+  <path d="M200,60 C300,20 400,20 490,60" fill="none" stroke="#facc15" stroke-width="3" marker-end="url(#ar)"/>
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#facc15"/></marker></defs>
+  <text x="345" y="22" fill="#facc15" font-size="14" text-anchor="middle">펀딩비 + : 롱이 숏에게 돈을 냄 💸</text>
+</svg>
+<div class="cap">펀딩비가 플러스(+)면 롱이 많은 것, 마이너스(−)면 숏이 많은 것입니다.</div>
+</div>
+<table>
+<tr><th>펀딩비 (8시간)</th><th>상태</th><th>해석</th></tr>
+<tr><td class="r">+0.05% 이상</td><td>롱이 과하게 몰림</td><td>살짝만 떨어져도 롱들이 줄줄이 청산될 위험 → <span class="r">새 롱 조심, 숏 쪽 근거</span></td></tr>
+<tr><td>0 ~ +0.03%</td><td>정상 (기본값 +0.01%)</td><td>중립</td></tr>
+<tr><td class="g">마이너스(−)</td><td>숏이 몰림</td><td>살짝만 올라도 숏들이 급히 사서 도망감(숏 스퀴즈) → <span class="g">롱 쪽 근거</span></td></tr>
+</table>
+<div class="warn">펀딩비는 <b>반대로</b> 읽습니다. "다들 롱이니까 나도 롱"이 아니라, "다들 롱이라 너무 무겁다 → 떨어지면 크게 떨어진다"로 읽습니다. 다만 쏠림이 며칠씩 이어지기도 해서 <b>타이밍 신호로는 약합니다.</b></div>
+
+<!-- ============================== 10 ============================== -->
+<h2 id="oi">10. 미결제약정 (OI, Open Interest)<span class="tag">시장에 들어온 돈의 양</span></h2>
+<div class="one">지금 이 순간 <b>아직 정리되지 않고 열려 있는 선물 계약의 총량</b>. 쉽게 말해 <b>"이 판에 걸려 있는 돈이 얼마나 되나"</b>입니다.</div>
+<p>선물은 누가 롱을 잡으면 <b>반드시 반대편에 숏을 잡은 사람</b>이 있습니다. 롱 1개 + 숏 1개가 짝이 되어 <b>계약 1개</b>가 생깁니다.</p>
+<div class="fig">
+<svg viewBox="0 0 640 260">
+  <text x="160" y="22" fill="#22c55e" font-size="15" text-anchor="middle" font-weight="bold">OI 늘어남 ⬆</text>
+  <rect x="30" y="40" width="80" height="50" fill="#0f2418" stroke="#22c55e"/><text x="70" y="62" fill="#22c55e" font-size="13" text-anchor="middle">새 사람 A</text><text x="70" y="80" fill="#22c55e" font-size="13" text-anchor="middle">롱 진입</text>
+  <rect x="210" y="40" width="80" height="50" fill="#2a1212" stroke="#ef4444"/><text x="250" y="62" fill="#ef4444" font-size="13" text-anchor="middle">새 사람 B</text><text x="250" y="80" fill="#ef4444" font-size="13" text-anchor="middle">숏 진입</text>
+  <text x="160" y="70" fill="#facc15" font-size="22" text-anchor="middle">🤝</text>
+  <text x="160" y="120" fill="#e5e7eb" font-size="14" text-anchor="middle">새 계약 1개 생김 → OI +1</text>
+  <text x="160" y="140" fill="#94a3b8" font-size="12" text-anchor="middle">= 판에 새 돈이 들어옴</text>
+  <line x1="320" y1="10" x2="320" y2="150" stroke="#263252"/>
+  <text x="480" y="22" fill="#ef4444" font-size="15" text-anchor="middle" font-weight="bold">OI 줄어듦 ⬇</text>
+  <rect x="350" y="40" width="80" height="50" fill="#1a2236" stroke="#94a3b8"/><text x="390" y="62" fill="#94a3b8" font-size="13" text-anchor="middle">기존 A</text><text x="390" y="80" fill="#94a3b8" font-size="13" text-anchor="middle">롱 정리</text>
+  <rect x="530" y="40" width="80" height="50" fill="#1a2236" stroke="#94a3b8"/><text x="570" y="62" fill="#94a3b8" font-size="13" text-anchor="middle">기존 B</text><text x="570" y="80" fill="#94a3b8" font-size="13" text-anchor="middle">숏 정리</text>
+  <text x="480" y="70" fill="#94a3b8" font-size="22" text-anchor="middle">👋</text>
+  <text x="480" y="120" fill="#e5e7eb" font-size="14" text-anchor="middle">계약 1개 사라짐 → OI −1</text>
+  <text x="480" y="140" fill="#94a3b8" font-size="12" text-anchor="middle">= 판에서 돈이 빠져나감 (청산 포함)</text>
+  <rect x="30" y="170" width="580" height="80" fill="#111a2e" stroke="#263252"/>
+  <text x="320" y="196" fill="#fde68a" font-size="14" text-anchor="middle">❗ OI는 "롱이 몇 명"이 아닙니다</text>
+  <text x="320" y="220" fill="#e5e7eb" font-size="13" text-anchor="middle">OI가 늘었다 = 롱도 숏도 똑같이 늘었다는 뜻. 그래서 OI 혼자서는 방향을 모르고,</text>
+  <text x="320" y="240" fill="#facc15" font-size="13" text-anchor="middle">반드시 "가격이 오르는 중인지 내리는 중인지"와 같이 봐야 합니다.</text>
+</svg>
+<div class="cap">선물 계약은 항상 롱과 숏이 짝을 이룹니다. 새 짝이 생기면 OI가 늘고, 짝이 풀리면 OI가 줄어듭니다.</div>
+</div>
+<div class="like">야구장 관중 수입니다. 가격은 점수판, OI는 관중석에 앉은 사람 수입니다. <b>관중이 계속 들어오면서</b> 우리 팀 점수가 오르면 진짜 분위기를 탄 것이고, <b>관중이 빠져나가는데</b> 점수가 오르면 오래가기 어렵습니다.</div>
+<h3>가격 + OI 함께 보기 — 이것만 외우세요</h3>
+<div class="fig">
+<svg viewBox="0 0 640 300">
+  <text x="190" y="22" fill="#94a3b8" font-size="13" text-anchor="middle">OI ⬆ (돈이 들어옴)</text>
+  <text x="470" y="22" fill="#94a3b8" font-size="13" text-anchor="middle">OI ⬇ (돈이 빠짐)</text>
+  <text x="30" y="95" fill="#94a3b8" font-size="13" transform="rotate(-90 30 95)" text-anchor="middle">가격 ⬆</text>
+  <text x="30" y="225" fill="#94a3b8" font-size="13" transform="rotate(-90 30 225)" text-anchor="middle">가격 ⬇</text>
+  <rect x="50" y="32" width="280" height="126" fill="#0f2418" stroke="#166534"/>
+  <text x="190" y="62" fill="#22c55e" font-size="16" text-anchor="middle" font-weight="bold">🟢 건강한 상승</text>
+  <text x="190" y="88" fill="#e5e7eb" font-size="13" text-anchor="middle">새 롱 돈이 들어오며 오름</text>
+  <text x="190" y="110" fill="#e5e7eb" font-size="13" text-anchor="middle">→ 상승이 이어질 가능성</text>
+  <text x="190" y="138" fill="#22c55e" font-size="13" text-anchor="middle" font-weight="bold">롱 근거</text>
+  <rect x="330" y="32" width="280" height="126" fill="#1f1d0f" stroke="#854d0e"/>
+  <text x="470" y="62" fill="#facc15" font-size="16" text-anchor="middle" font-weight="bold">🟡 힘 없는 상승</text>
+  <text x="470" y="88" fill="#e5e7eb" font-size="13" text-anchor="middle">숏들이 손절하며(사서 정리) 오름</text>
+  <text x="470" y="110" fill="#e5e7eb" font-size="13" text-anchor="middle">→ 숏 정리 끝나면 멈추기 쉬움</text>
+  <text x="470" y="138" fill="#facc15" font-size="13" text-anchor="middle" font-weight="bold">추격 롱 조심</text>
+  <rect x="50" y="158" width="280" height="126" fill="#2a1212" stroke="#7f1d1d"/>
+  <text x="190" y="188" fill="#ef4444" font-size="16" text-anchor="middle" font-weight="bold">🔴 힘 있는 하락</text>
+  <text x="190" y="214" fill="#e5e7eb" font-size="13" text-anchor="middle">새 숏 돈이 들어오며 내림</text>
+  <text x="190" y="236" fill="#e5e7eb" font-size="13" text-anchor="middle">→ 하락이 이어질 가능성</text>
+  <text x="190" y="264" fill="#ef4444" font-size="13" text-anchor="middle" font-weight="bold">숏 근거</text>
+  <rect x="330" y="158" width="280" height="126" fill="#13202e" stroke="#1e3a5f"/>
+  <text x="470" y="188" fill="#7dd3fc" font-size="16" text-anchor="middle" font-weight="bold">🔵 투매·청산 하락</text>
+  <text x="470" y="214" fill="#e5e7eb" font-size="13" text-anchor="middle">롱들이 손절·청산당하며 내림</text>
+  <text x="470" y="236" fill="#e5e7eb" font-size="13" text-anchor="middle">→ 털릴 만큼 털리면 바닥 근처</text>
+  <text x="470" y="264" fill="#7dd3fc" font-size="13" text-anchor="middle" font-weight="bold">추격 숏 조심 · 반등 대비</text>
+</svg>
+<div class="cap">가로 = OI가 늘었나 줄었나, 세로 = 가격이 올랐나 내렸나. 네 칸 중 어디인지 보면 됩니다.</div>
+</div>
+<div class="ex">이 앱 리포트에 "OI 12억 달러 (24시간 <b>+8%</b>)"이고 가격도 24시간 <b>+3%</b>라면 → 왼쪽 위 칸 = <span class="g">건강한 상승</span>. 같은 +3%인데 OI가 <b>−6%</b>라면 → 오른쪽 위 칸 = <span class="y">숏 정리로 오른 힘 없는 상승</span>.</div>
+
+<!-- ============================== 11 ============================== -->
+<h2 id="ls">11. 롱숏 비율<span class="tag">개인들은 어느 쪽?</span></h2>
+<div class="one">바이낸스 선물 계정 중 <b>롱을 잡은 계정 수 vs 숏을 잡은 계정 수</b>의 비율.</div>
+<div class="fig">
+<svg viewBox="0 0 640 120">
+  <rect x="20" y="30" width="420" height="40" fill="#22c55e"/><rect x="440" y="30" width="180" height="40" fill="#ef4444"/>
+  <text x="230" y="56" fill="#0b1020" font-size="16" text-anchor="middle" font-weight="bold">롱 계정 70%</text>
+  <text x="530" y="56" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">숏 30%</text>
+  <text x="320" y="100" fill="#facc15" font-size="14" text-anchor="middle">개인 대부분이 롱 → 오히려 아래로 털릴 위험 경계</text>
+</svg>
+<div class="cap">계정 "수" 기준이라 작은 개인 계정이 많은 쪽이 크게 나옵니다.</div>
+</div>
+<table>
+<tr><th>상황</th><th>해석</th></tr>
+<tr><td>롱 계정 65% 이상</td><td class="r">개인이 롱에 쏠림 → 반대(하락) 경계</td></tr>
+<tr><td>롱 45~65%</td><td>보통</td></tr>
+<tr><td>숏 계정 55% 이상</td><td class="g">개인이 숏에 쏠림 → 반대(반등) 경계</td></tr>
+</table>
+<div class="warn">이것도 <b>반대로</b> 읽는 지표입니다. 개인 다수와 큰손(고래)의 방향은 다를 때가 많고, 큰손이 이기는 경우가 많기 때문입니다. 단독으로 쓰지 말고 펀딩비와 같이 보세요.</div>
+
+<!-- ============================== 12 ============================== -->
+<h2 id="book">12. 호가창 · 호가 불균형<span class="tag">지금 이 순간의 줄다리기</span></h2>
+<div class="one"><b>호가창</b> = "이 가격에 사겠다 / 팔겠다"고 걸어둔 주문 목록. 이 앱은 현재가 위아래 0.5% 안에 걸린 <b>사자 주문 금액과 팔자 주문 금액</b>을 비교합니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 290">
+  <text x="320" y="18" fill="#94a3b8" font-size="13" text-anchor="middle">가격 · 주문량</text>
+  <g font-size="13">
+  <text x="300" y="45" fill="#ef4444" text-anchor="end">100,500</text><rect x="310" y="33" width="90" height="16" fill="#ef4444" opacity=".7"/>
+  <text x="300" y="68" fill="#ef4444" text-anchor="end">100,400</text><rect x="310" y="56" width="240" height="16" fill="#ef4444"/><text x="556" y="68" fill="#ef4444">← 매도벽</text>
+  <text x="300" y="91" fill="#ef4444" text-anchor="end">100,300</text><rect x="310" y="79" width="70" height="16" fill="#ef4444" opacity=".7"/>
+  <text x="300" y="114" fill="#ef4444" text-anchor="end">100,200</text><rect x="310" y="102" width="50" height="16" fill="#ef4444" opacity=".7"/>
+  <text x="300" y="137" fill="#ef4444" text-anchor="end">100,100</text><rect x="310" y="125" width="40" height="16" fill="#ef4444" opacity=".7"/>
+  <line x1="200" y1="152" x2="620" y2="152" stroke="#facc15" stroke-dasharray="4 3"/><text x="200" y="157" fill="#facc15" text-anchor="end">현재가 100,050</text>
+  <text x="300" y="177" fill="#22c55e" text-anchor="end">100,000</text><rect x="310" y="165" width="120" height="16" fill="#22c55e" opacity=".8"/>
+  <text x="300" y="200" fill="#22c55e" text-anchor="end">99,900</text><rect x="310" y="188" width="150" height="16" fill="#22c55e" opacity=".8"/>
+  <text x="300" y="223" fill="#22c55e" text-anchor="end">99,800</text><rect x="310" y="211" width="280" height="16" fill="#22c55e"/><text x="596" y="223" fill="#22c55e">←</text>
+  <text x="300" y="246" fill="#22c55e" text-anchor="end">99,700</text><rect x="310" y="234" width="130" height="16" fill="#22c55e" opacity=".8"/>
+  <text x="300" y="269" fill="#22c55e" text-anchor="end">99,600</text><rect x="310" y="257" width="110" height="16" fill="#22c55e" opacity=".8"/>
+  </g>
+  <text x="80" y="80" fill="#ef4444" font-size="14" text-anchor="middle">팔자 주문</text><text x="80" y="100" fill="#ef4444" font-size="14" text-anchor="middle">(매도 호가)</text>
+  <text x="80" y="210" fill="#22c55e" font-size="14" text-anchor="middle">사자 주문</text><text x="80" y="230" fill="#22c55e" font-size="14" text-anchor="middle">(매수 호가)</text>
+  <text x="80" y="255" fill="#22c55e" font-size="12" text-anchor="middle">99,800 = 매수벽</text>
+</svg>
+<div class="cap">막대가 길수록 그 가격에 주문이 많이 걸려 있습니다. 이 그림은 아래쪽(사자)이 더 두꺼움 → 불균형 플러스(+).</div>
+</div>
+<ul>
+<li><b>호가 불균형</b>: −1 ~ +1. <b>+</b>면 사자 주문이 더 두껍고, <b>−</b>면 팔자 주문이 더 두꺼움.</li>
+<li><b>매수벽 / 매도벽</b>: 유난히 큰 주문 하나. 가격이 그 자리에서 잠깐 멈추는 경우가 많아 <b>단기 지지·저항</b>처럼 작동합니다.</li>
+<li><b>스프레드</b>: 가장 싼 팔자와 가장 비싼 사자 사이 간격. 넓으면 거래가 한산하다는 뜻이라 단타에 불리합니다.</li>
+</ul>
+<div class="sig">
+  <div class="L"><h4>🟢 롱 신호</h4><ul><li>불균형 <b>+0.3 이상</b></li><li>바로 아래 큰 매수벽 (받쳐줌)</li></ul></div>
+  <div class="S"><h4>🔴 숏 신호</h4><ul><li>불균형 <b>−0.3 이하</b></li><li>바로 위 큰 매도벽 (눌러줌)</li></ul></div>
+</div>
+<div class="warn">주문은 <b>언제든 취소</b>할 수 있습니다. 큰손이 일부러 가짜 벽을 세웠다가 치우기도 합니다. 몇 분짜리 단타 참고용으로만 쓰세요.</div>
+
+<!-- ============================== 13 ============================== -->
+<h2 id="fng">13. 공포·탐욕 지수<span class="tag">시장 전체 분위기</span></h2>
+<div class="one">사람들이 지금 <b>겁에 질려 있는지(공포), 신나 있는지(탐욕)</b>를 0~100으로 나타낸 것. 코인은 alternative.me, 미국 주식은 CNN 지수를 씁니다.</div>
+<div class="like">워런 버핏의 유명한 말이 있습니다. "남들이 욕심낼 때 두려워하고, 남들이 두려워할 때 욕심내라." 모두가 겁먹고 던질 때가 싸게 살 기회인 경우가 많고, 모두가 신났을 때가 꼭지인 경우가 많습니다.</div>
+<div class="fig">
+<svg viewBox="0 0 400 230" style="max-width:420px">
+  <path d="M50 180 A150 150 0 0 1 93.9 73.9" fill="none" stroke="#166534" stroke-width="30"/>
+  <path d="M93.9 73.9 A150 150 0 0 1 176.5 31.8" fill="none" stroke="#4d7c0f" stroke-width="30"/>
+  <path d="M176.5 31.8 A150 150 0 0 1 223.5 31.8" fill="none" stroke="#475569" stroke-width="30"/>
+  <path d="M223.5 31.8 A150 150 0 0 1 306.1 73.9" fill="none" stroke="#b45309" stroke-width="30"/>
+  <path d="M306.1 73.9 A150 150 0 0 1 350 180" fill="none" stroke="#7f1d1d" stroke-width="30"/>
+  <line x1="200" y1="180" x2="102.9" y2="109.5" stroke="#facc15" stroke-width="4"/><circle cx="200" cy="180" r="8" fill="#facc15"/>
+  <text x="40" y="205" fill="#22c55e" font-size="13">0 극단적 공포</text>
+  <text x="360" y="205" fill="#ef4444" font-size="13" text-anchor="end">극단적 탐욕 100</text>
+  <text x="200" y="225" fill="#facc15" font-size="13" text-anchor="middle">바늘 = 20 (극단적 공포)</text>
+</svg>
+<div class="cap">왼쪽 끝으로 갈수록 공포, 오른쪽 끝으로 갈수록 탐욕.</div>
+</div>
+<table>
+<tr><th>지수</th><th>분위기</th><th>해석 (반대로 읽기)</th></tr>
+<tr><td class="g">0 ~ 25</td><td>극단적 공포</td><td>모두가 던지는 중 → <span class="g">중장기 롱 후보</span></td></tr>
+<tr><td>25 ~ 45</td><td>공포</td><td>약하게 롱 쪽</td></tr>
+<tr><td>45 ~ 55</td><td>중립</td><td>판단 보류</td></tr>
+<tr><td>55 ~ 75</td><td>탐욕</td><td>약하게 숏 쪽 (쫓아 사지 말 것)</td></tr>
+<tr><td class="r">75 ~ 100</td><td>극단적 탐욕</td><td>모두가 사는 중 → <span class="r">새 롱 조심, 숏 후보</span></td></tr>
+</table>
+<div class="warn">하루에 한 번 바뀌는 느린 지표입니다. 5분·15분 단타 타이밍에는 거의 쓸모없고, <b>큰 그림의 배경</b>으로만 보세요.</div>
+
+<!-- ============================== 14 ============================== -->
+<h2 id="all">14. 종합 — 근거를 모아서 판단하기</h2>
+<div class="one">지표 하나는 자주 틀립니다. <b>여러 지표가 같은 방향을 가리킬 때</b>만 진입을 고려합니다. 이 앱의 AI 직원들도 이렇게 근거를 모아서 토론합니다.</div>
+<table>
+<tr><th>항목</th><th class="g">🟢 롱 근거</th><th class="r">🔴 숏 근거</th></tr>
+<tr><td>추세 (큰 봉)</td><td>상승 정배열, EMA200 위</td><td>하락 역배열, EMA200 아래</td></tr>
+<tr><td>RSI</td><td>30 위로 복귀 / 50 돌파 / 눌림 후 반등</td><td>70 아래로 복귀 / 50 이탈 / 반등 후 꺾임</td></tr>
+<tr><td>스토캐스틱</td><td>20 아래 골든크로스</td><td>80 위 데드크로스</td></tr>
+<tr><td>MACD</td><td>막대 0 위 + 확대</td><td>막대 0 아래 + 확대</td></tr>
+<tr><td>볼린저</td><td>횡보장 하단 반등 / 스퀴즈 후 상단 돌파</td><td>횡보장 상단 밀림 / 스퀴즈 후 하단 이탈</td></tr>
+<tr><td>지지·저항</td><td>지지선 반등 / 저항 돌파</td><td>저항선 막힘 / 지지 이탈</td></tr>
+<tr><td>거래량</td><td>양봉에서 1.5배 이상</td><td>음봉에서 1.5배 이상</td></tr>
+<tr><td>펀딩비 · 롱숏</td><td>펀딩 마이너스, 숏 쏠림</td><td>펀딩 +0.05% 이상, 롱 쏠림</td></tr>
+<tr><td>OI</td><td>가격 ⬆ + OI ⬆</td><td>가격 ⬇ + OI ⬆</td></tr>
+<tr><td>호가</td><td>불균형 +0.3 이상</td><td>불균형 −0.3 이하</td></tr>
+</table>
+<div class="fig">
+<svg viewBox="0 0 640 140">
+  <rect x="20" y="20" width="190" height="100" fill="#0f2418" stroke="#22c55e"/>
+  <text x="115" y="52" fill="#22c55e" font-size="16" text-anchor="middle" font-weight="bold">같은 방향 4개 이상</text>
+  <text x="115" y="76" fill="#e5e7eb" font-size="13" text-anchor="middle">+ 큰 봉 추세와 일치</text>
+  <text x="115" y="104" fill="#22c55e" font-size="14" text-anchor="middle">→ 진입 후보</text>
+  <rect x="225" y="20" width="190" height="100" fill="#1f1d0f" stroke="#facc15"/>
+  <text x="320" y="52" fill="#facc15" font-size="16" text-anchor="middle" font-weight="bold">2~3개뿐</text>
+  <text x="320" y="76" fill="#e5e7eb" font-size="13" text-anchor="middle">또는 큰 봉·작은 봉 엇갈림</text>
+  <text x="320" y="104" fill="#facc15" font-size="14" text-anchor="middle">→ 관망 (기다림)</text>
+  <rect x="430" y="20" width="190" height="100" fill="#1a2236" stroke="#94a3b8"/>
+  <text x="525" y="52" fill="#94a3b8" font-size="16" text-anchor="middle" font-weight="bold">롱·숏 반반 섞임</text>
+  <text x="525" y="76" fill="#e5e7eb" font-size="13" text-anchor="middle">시장이 방향을 못 정함</text>
+  <text x="525" y="104" fill="#94a3b8" font-size="14" text-anchor="middle">→ 관망</text>
+</svg>
+<div class="cap">초보일수록 "관망"을 많이 고르는 게 실력입니다. 안 들어가면 잃지 않습니다.</div>
+</div>
+
+<!-- ============================== 15 ============================== -->
+<h2 id="rr">15. 손익비 · 비중 · 손절<span class="tag">들어가기 전 마지막 확인</span></h2>
+<h3>손익비 (R:R) — 잃을 것 대비 얻을 것</h3>
+<div class="one">손익비 = <b>목표가까지 거리 ÷ 손절가까지 거리</b>. 이 앱은 <b>1.5 미만이면 들어가지 않는 것(PASS)</b>이 원칙입니다.</div>
+<div class="fig">
+<svg viewBox="0 0 640 220">
+  <rect x="200" y="30" width="240" height="90" fill="#0f2418" stroke="#22c55e"/>
+  <rect x="200" y="120" width="240" height="60" fill="#2a1212" stroke="#ef4444"/>
+  <line x1="180" y1="120" x2="460" y2="120" stroke="#facc15" stroke-width="3"/>
+  <text x="470" y="125" fill="#facc15" font-size="14">진입 100</text>
+  <text x="470" y="35" fill="#22c55e" font-size="14">목표 103 (+3)</text>
+  <text x="470" y="184" fill="#ef4444" font-size="14">손절 98 (−2)</text>
+  <text x="320" y="80" fill="#22c55e" font-size="16" text-anchor="middle" font-weight="bold">얻을 것 3</text>
+  <text x="320" y="156" fill="#ef4444" font-size="16" text-anchor="middle" font-weight="bold">잃을 것 2</text>
+  <text x="100" y="100" fill="#e5e7eb" font-size="15" text-anchor="middle">손익비</text>
+  <text x="100" y="125" fill="#facc15" font-size="22" text-anchor="middle" font-weight="bold">3 ÷ 2 = 1.5</text>
+  <text x="100" y="150" fill="#22c55e" font-size="13" text-anchor="middle">→ 합격 (최소선)</text>
+  <text x="320" y="210" fill="#94a3b8" font-size="12" text-anchor="middle">손익비 1.5면 10번 중 4번만 맞아도 본전 이상입니다</text>
+</svg>
+<div class="cap">초록 상자(얻을 것)가 빨강 상자(잃을 것)보다 최소 1.5배는 커야 합니다.</div>
+</div>
+<h3>비중 — 한 번에 얼마나 넣나</h3>
+<p>이 앱의 PM(포트폴리오 매니저)은 <b>손절 한 번에 계좌의 1~2%만 잃도록</b> 금액을 정합니다. 이렇게 하면 10번 연속으로 틀려도 계좌의 80% 이상이 남습니다.</p>
+<div class="ex">계좌 100만 원, 한 번에 최대 2만 원(2%)까지만 잃기로 함.<br>20배 레버리지, 손절 거리 1% → 증거금이 20% 줄어듦 (1% × 20배)<br>→ 증거금 <b>10만 원</b>으로 들어가면(포지션 200만 원) 손절 시 딱 2만 원 손실.</div>
+<h3>손절 — 가장 중요한 습관</h3>
+<ul>
+<li>들어가기 <b>전에</b> 손절 가격을 정하고, 들어가자마자 <b>주문으로 걸어둡니다.</b></li>
+<li>손절은 ATR보다 넓게, 그리고 청산선보다는 반드시 안쪽에 둡니다 (<a href="#atr">6번</a> 참고).</li>
+<li>"조금만 더 버텨보자"는 레버리지 계좌를 날리는 가장 흔한 이유입니다.</li>
+</ul>
+
+<hr style="border-color:#263252;margin:40px 0 16px">
+<p class="d">지표는 과거 가격으로 계산한 <b>확률의 힌트</b>일 뿐 미래를 보장하지 않습니다. PIXEL TRADING FLOOR의 판정도 마찬가지이며, 이 앱은 실제 주문을 넣지 않습니다. 매매 결정과 손익은 본인 책임입니다.</p>
+</div>
+<a class="top" href="#">▲ 맨 위로</a>
+</body>
+</html>
