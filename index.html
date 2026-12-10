@@ -910,7 +910,7 @@ const inArtifact=()=>!!(window.claude&&window.claude.use);
 function worth(){let w=S.coins+(HOUSES[S.house]?HOUSES[S.house].price:0);for(const sl of SLOTS){const l=S.items[sl.id];if(l&&sl.lv[l-1])w+=sl.lv[l-1][1]}return w}
 async function sbFetch(path,opt={}){
   const r=await fetch(SB()+path,{...opt,headers:{apikey:CONFIG.sbKey,'Content-Type':'application/json',...(opt.headers||{})}});
-  if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}
+  if(!r.ok){let m='',c='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||'';c=j.code||''}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;er.code=c;throw er}
   const tx=await r.text();return tx?JSON.parse(tx):null;
 }
 // 익명 로그인: 가입 없이 이 기기 전용 아이디를 받는다. 내 줄은 나만 고칠 수 있다(서버 규칙)
@@ -925,7 +925,9 @@ async function authH(){return{Authorization:'Bearer '+await sbToken()}}
 function myRow(){return{id:myId(),town:TW.town,name:myName(),avatar:S.char||'boy',house:S.house,coins:Math.max(0,S.coins|0),worth:worth(),level:lvl(S.xp),total:S.total,correct:S.correct,streak:S.streak,items:S.items,updated_at:new Date().toISOString()}}
 async function townPush(){if(!TW.town||!SB())return;const h=await authH();await sbFetch('/rest/v1/town_players?on_conflict=id',{method:'POST',headers:{...h,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(myRow())})}
 async function townPull(){const h=await authH();townList=(await sbFetch('/rest/v1/town_players?select=id,name,avatar,house,coins,worth,level,total,correct,streak,updated_at&town=eq.'+encodeURIComponent(TW.town)+'&order=worth.desc&limit=60',{headers:h}))||[];townAt=Date.now()}
+const isDupName=e=>!!e&&(e.code==='23505'||/duplicate key|town_name_uq/i.test(e.message||''));
 function townMsg(e){
+  if(isDupName(e))return'이 동네에 같은 이름의 친구가 이미 있어요. 설정 → 캐릭터 바꾸기에서 이름을 바꾼 뒤 새로고침을 눌러 주세요.';
   if(!e.status)return'인터넷에 연결되지 않았어요. 연결을 확인하고 새로고침을 눌러 주세요.';
   if(/anonymous/i.test(e.message))return'동네 서버에서 익명 로그인이 꺼져 있어요. 개발자에게 알려 주세요.';
   return'동네 서버와 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. ('+e.message+')';
@@ -939,7 +941,15 @@ async function townJoin(){
   const code=normTown($('twCode').value),nm=$('twName').value.trim().slice(0,8);
   if(code.length<2){toast('동네 코드를 2글자 이상 넣어 주세요');return}
   if(!nm){toast('이름을 넣어 주세요');return}
-  sfx('click');S.charName=nm;TW.town=code;twSave();save();townList=[];townAt=0;renderTown();
+  sfx('click');const btn=$('twJoin');btn.disabled=true;btn.textContent='들어가는 중…';
+  const oldName=S.charName;S.charName=nm;TW.town=code;
+  // 먼저 올려 보고, 같은 동네에 같은 이름이 있으면 들어가지 않는다
+  try{await townPush()}catch(e){
+    btn.disabled=false;btn.textContent='동네 들어가기';
+    if(isDupName(e)||e.status){TW.town='';twSave();S.charName=oldName;toast(isDupName(e)?'이 동네에 같은 이름이 이미 있어요. 다른 이름을 써 주세요':townMsg(e));if(isDupName(e)){const i=$('twName');i.focus();i.select()}return}
+    // 인터넷이 끊긴 경우는 일단 들어가고, 동네 화면에서 다시 시도한다
+  }
+  twSave();save();townList=[];townAt=0;renderTown();
 }
 function townLeave(){
   modal('동네 나가기',`<p><b>${esc(TW.town)}</b> 동네에서 나갈까요?<br>순위표에서 내 이름이 지워져요. 같은 코드를 넣으면 언제든 다시 들어올 수 있어요.</p>`,[['취소'],['나가기',async()=>{
